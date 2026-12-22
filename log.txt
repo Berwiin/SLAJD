@@ -1,0 +1,20 @@
+13 issues found. (ran in 5.2s)
+Analyzing SLAJD...                                              
+
+
+00:00 +0: loading /home/runner/work/SLAJD/SLAJD/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: znacky casu a data
+00:00 +1: kazde pismo se prevede na body a vejde se
+00:00 +2: obrazovky cs 375
+00:03 +3: obrazovky cs 430
+00:05 +4: prehravace cs
+00:12 +5: obrazovky en 375
+00:14 +6: obrazovky en 430
+00:16 +7: prehravace en
+00:24 +8: pocitac macOS 1280
+00:28 +9: pocitac macOS 1000
+00:31 +10: pocitac windows 1280
+00:34 +11: pocitac windows 1000
+00:38 +12: (tearDownAll)
+00:38 +12: All tests passed!
