@@ -284,10 +284,6 @@ class PrompterPainter extends CustomPainter {
     // Cas a prubeh dole.
     if (s.showTime && !preview) {
       final progress = layout.endY > 0 ? (clock.offset / layout.endY).clamp(0.0, 1.0) : 0.0;
-      canvas.drawRect(
-        Rect.fromLTWH(0, size.height - 3, size.width * progress, 3),
-        Paint()..color = cs.fg.withValues(alpha: 0.35),
-      );
       final left = layout.secondsLeft(clock.offset, s.wpm);
       final fs = (size.height * 0.035).clamp(11.0, 18.0);
       final tp = TextPainter(
@@ -306,8 +302,12 @@ class PrompterPainter extends CustomPainter {
       )..layout();
       // Podklad, at se cas neprekryva s ctenym textem.
       canvas.drawRect(
-        Rect.fromLTWH(0, size.height - tp.height - 16, size.width, tp.height + 13),
+        Rect.fromLTWH(0, size.height - tp.height - 16, size.width, tp.height + 16),
         Paint()..color = cs.bg,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(0, size.height - 3, size.width * progress, 3),
+        Paint()..color = cs.fg.withValues(alpha: 0.35),
       );
       tp.paint(canvas, Offset(12, size.height - tp.height - 10));
       tp.dispose();

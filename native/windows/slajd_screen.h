@@ -1,6 +1,7 @@
 // Cela obrazovka a zakaz zhasinani displeje pri prehravani.
 #pragma once
 #include <windows.h>
+#include <dwmapi.h>
 
 #include <flutter/binary_messenger.h>
 #include <flutter/method_channel.h>
@@ -32,7 +33,44 @@ inline void SlajdFullscreen(HWND hwnd, bool on) {
   full = on;
 }
 
+inline WNDPROC& SlajdOldProc() {
+  static WNDPROC proc = nullptr;
+  return proc;
+}
+
+// Nejmensi velikost okna, aby se rozlozeni na sirku vzdy veslo.
+inline LRESULT CALLBACK SlajdWndProc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
+  if (msg == WM_GETMINMAXINFO) {
+    const int dpi = static_cast<int>(GetDpiForWindow(hwnd));
+    auto* info = reinterpret_cast<MINMAXINFO*>(l);
+    info->ptMinTrackSize.x = MulDiv(1000, dpi, 96);
+    info->ptMinTrackSize.y = MulDiv(640, dpi, 96);
+    return 0;
+  }
+  return CallWindowProc(SlajdOldProc(), hwnd, msg, w, l);
+}
+
+// Okno na sirku uprostred obrazovky, tmava lista v barve aplikace.
+inline void SetupSlajdWindow(HWND hwnd) {
+  SlajdOldProc() = reinterpret_cast<WNDPROC>(
+      SetWindowLongPtr(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(SlajdWndProc)));
+  const BOOL dark = TRUE;
+  DwmSetWindowAttribute(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof(dark));
+  const COLORREF caption = RGB(7, 8, 10);
+  DwmSetWindowAttribute(hwnd, 35 /* DWMWA_CAPTION_COLOR */, &caption, sizeof(caption));
+  MONITORINFO mi = {sizeof(MONITORINFO)};
+  if (!GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi)) return;
+  const int dpi = static_cast<int>(GetDpiForWindow(hwnd));
+  const int aw = mi.rcWork.right - mi.rcWork.left, ah = mi.rcWork.bottom - mi.rcWork.top;
+  int ww = MulDiv(1280, dpi, 96), wh = MulDiv(820, dpi, 96);
+  if (ww > aw) ww = aw;
+  if (wh > ah) wh = ah;
+  SetWindowPos(hwnd, nullptr, mi.rcWork.left + (aw - ww) / 2, mi.rcWork.top + (ah - wh) / 2, ww, wh,
+               SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
 inline void SetupSlajdScreen(flutter::BinaryMessenger* messenger, HWND hwnd) {
+  SetupSlajdWindow(hwnd);
   static std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel;
   channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       messenger, "slajd/screen", &flutter::StandardMethodCodec::GetInstance());

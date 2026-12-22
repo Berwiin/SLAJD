@@ -15,7 +15,10 @@ class SignPanel extends StatefulWidget {
   final SignConfig config;
   final bool paused;
 
-  const SignPanel({super.key, required this.config, this.paused = false});
+  /// Nehybna miniatura: text zacina hned od leveho okraje.
+  final bool still;
+
+  const SignPanel({super.key, required this.config, this.paused = false, this.still = false});
 
   @override
   State<SignPanel> createState() => _SignPanelState();
@@ -42,7 +45,14 @@ class _SignPanelState extends State<SignPanel> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+    if (widget.still) {
+      final c = widget.config;
+      _clock.pos = c.isDots ? math.max(3, c.rows ~/ 2).toDouble() : 9.6;
+      _clock.time = 1;
+    } else {
+      _ticker.start();
+    }
     _refreshText(force: true);
     _setupTokenTimer();
   }

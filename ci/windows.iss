@@ -1,7 +1,7 @@
 [Setup]
 AppId=cz.m.slajd
 AppName=SLAJD
-AppVersion={#Ver}
+AppVersion={#SlajdVersion}
 AppPublisher=Berwiin
 DefaultDirName={autopf}\SLAJD
 DisableProgramGroupPage=yes

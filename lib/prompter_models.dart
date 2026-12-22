@@ -343,6 +343,26 @@ For a teleprompter with glass, turn on mirroring. The phone lies screen up under
 
 Good luck with filming!''';
 
+/// Ukazka v jazyce aplikace, na pocitaci s ovladanim klavesnici.
+String demoScript() {
+  final en = I18n.isEn;
+  final t = en ? kDemoScriptEn : kDemoScript;
+  if (defaultTargetPlatform != TargetPlatform.macOS && defaultTargetPlatform != TargetPlatform.windows) return t;
+  final p = t.split('\n\n');
+  for (var i = 0; i < p.length; i++) {
+    if (p[i].startsWith('Klepnutím') || p[i].startsWith('Tap to')) {
+      p[i] = en
+          ? 'Press space to stop the text and again to continue. Up and down arrows move it, left and right arrows change the speed.'
+          : 'Mezerníkem text zastavíš a zase pustíš. Šipkami nahoru a dolů ho posuneš, vlevo a vpravo změníš rychlost.';
+    } else if (p[i].startsWith('Pro teleprompter') || p[i].startsWith('For a teleprompter')) {
+      p[i] = en
+          ? 'For a teleprompter with glass, turn on mirroring. The text then reads correctly in the reflection.'
+          : 'Pro teleprompter se sklem zapni zrcadlení. V odrazu je text zase správně.';
+    }
+  }
+  return p.join('\n\n');
+}
+
 class PrompterStore {
   static const _kScripts = 'scripts';
   static const _kSettings = 'prompter';
@@ -353,7 +373,7 @@ class PrompterStore {
     final p = await SharedPreferences.getInstance();
     if (p.getBool(_kSeeded) != true) {
       await p.setBool(_kSeeded, true);
-      final demo = [Script.create(title: tr('Ukázka'), body: I18n.isEn ? kDemoScriptEn : kDemoScript)];
+      final demo = [Script.create(title: tr('Ukázka'), body: demoScript())];
       await saveScripts(demo);
       return demo;
     }

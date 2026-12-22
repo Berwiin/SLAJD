@@ -98,9 +98,9 @@ jobs:
           files: dist/*
           fail_on_unmatched_files: true
           body: |
-            **Česky:** Jezdící text jako LED panel v tramvaji a teleprompter se zrcadlením pro sklo. Nově i pro Mac, Windows a Android. Česky a anglicky.
+            **Česky:** Jezdící text jako LED panel v tramvaji a teleprompter se zrcadlením pro sklo. Nově i pro Mac a Windows s vlastním rozložením na šířku a klávesovými zkratkami, a pro Android. Česky a anglicky.
 
-            **English:** Scrolling text like a tram LED panel, plus a teleprompter with mirroring for glass. Now also for Mac, Windows and Android. In Czech and English.
+            **English:** Scrolling text like a tram LED panel, plus a teleprompter with mirroring for glass. Now also for Mac and Windows with their own wide layout and keyboard shortcuts, and for Android. In Czech and English.
 
             | Soubor / File | Systém / System |
             | :-- | :-- |

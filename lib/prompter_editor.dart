@@ -12,7 +12,11 @@ class ScriptEditorPage extends StatefulWidget {
   final Script script;
   final double wpm;
   final ValueChanged<Script> onChanged;
-  const ScriptEditorPage({super.key, required this.script, required this.wpm, required this.onChanged});
+
+  /// Soucast okna na pocitaci: bez hlavicky, zmeny se hlasi hned.
+  final bool embedded;
+  const ScriptEditorPage(
+      {super.key, required this.script, required this.wpm, required this.onChanged, this.embedded = false});
 
   @override
   State<ScriptEditorPage> createState() => _ScriptEditorPageState();
@@ -36,7 +40,11 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
     _script = _script.copyWith(title: _title.text, body: _body.text);
     setState(() => _words = countSpokenWords(_body.text));
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(milliseconds: 500), _flush);
+    if (widget.embedded) {
+      widget.onChanged(_script);
+    } else {
+      _saveTimer = Timer(const Duration(milliseconds: 500), _flush);
+    }
   }
 
   void _flush() {
@@ -110,6 +118,7 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
   @override
   Widget build(BuildContext context) {
     final dur = _words / widget.wpm * 60;
+    if (widget.embedded) return _content(dur);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _flush();
@@ -133,39 +142,54 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
           const SizedBox(width: 6),
         ],
       ),
-      body: ContentWidth(
-          child: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-              child: TextField(
-                controller: _title,
-                maxLength: 60,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-                decoration: fieldDecoration(tr('Název'), hint: tr('nepovinný')),
-                onChanged: (_) => _changed(),
-              ),
+      body: ContentWidth(child: _content(dur)),
+    );
+  }
+
+  List<Widget> _chips() => [
+        InsertChip(label: tr('Vložit ze schránky'), accent: true, onTap: _pasteAtCursor),
+        InsertChip(
+            label: I18n.isEn ? '[PAUSE]' : '[PAUZA]', onTap: () => _insert(I18n.isEn ? '\n[PAUSE]\n' : '\n[PAUZA]\n')),
+        InsertChip(label: tr('[poznámka]'), onTap: () => _insert('[]', cursorBack: 1)),
+        InsertChip(label: tr('Aa velká/malá'), onTap: _upperSelection),
+        InsertChip(label: tr('Vymazat vše'), onTap: _clearAll),
+      ];
+
+  Widget _content(double dur) {
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: TextField(
+              controller: _title,
+              maxLength: 60,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              decoration: fieldDecoration(tr('Název'), hint: tr('nepovinný')),
+              onChanged: (_) => _changed(),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Text(wordsLabel(_words), style: const TextStyle(fontSize: 12, color: kAmber)),
-                  const SizedBox(width: 10),
-                  Text(tr('asi {d} při {w} sl/min', {'d': formatDuration(dur), 'w': widget.wpm.round()}),
-                      style: const TextStyle(fontSize: 12, color: Colors.white38)),
-                ],
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                Text(wordsLabel(_words), style: const TextStyle(fontSize: 12, color: kAmber)),
+                const SizedBox(width: 10),
+                Text(tr('asi {d} při {w} sl/min', {'d': formatDuration(dur), 'w': widget.wpm.round()}),
+                    style: const TextStyle(fontSize: 12, color: Colors.white38)),
+              ],
             ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Stack(fit: StackFit.expand, children: [
+                TextField(
                   controller: _body,
                   focusNode: _bodyFocus,
+                  autofocus: widget.embedded && widget.script.body.isEmpty,
                   expands: true,
                   maxLines: null,
                   minLines: null,
@@ -174,10 +198,6 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
                   textAlignVertical: TextAlignVertical.top,
                   style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white, fontFamily: null),
                   decoration: InputDecoration(
-                    hintText: tr('Sem napiš nebo vlož text, který budeš číst.\n\n'
-                        '[poznámky piš do hranatých závorek]\n'
-                        '[PAUZA] text zastaví'),
-                    hintStyle: const TextStyle(color: Colors.white24),
                     filled: true,
                     fillColor: kCard,
                     contentPadding: const EdgeInsets.all(14),
@@ -185,27 +205,29 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
                   ),
                   onChanged: (_) => _changed(),
                 ),
-              ),
+                if (_body.text.isEmpty)
+                  IgnorePointer(
+                      child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Text(
+                              tr('Sem napiš nebo vlož text, který budeš číst.\n\n'
+                                  '[poznámky piš do hranatých závorek]\n'
+                                  '[PAUZA] text zastaví'),
+                              style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white24)))),
+              ]),
             ),
+          ),
+          if (widget.embedded)
+            Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+                child: SizedBox(width: double.infinity, child: Wrap(runSpacing: 6, children: _chips())))
+          else
             Container(
-              height: 50,
-              padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  InsertChip(label: tr('Vložit ze schránky'), accent: true, onTap: _pasteAtCursor),
-                  InsertChip(
-                      label: I18n.isEn ? '[PAUSE]' : '[PAUZA]',
-                      onTap: () => _insert(I18n.isEn ? '\n[PAUSE]\n' : '\n[PAUZA]\n')),
-                  InsertChip(label: tr('[poznámka]'), onTap: () => _insert('[]', cursorBack: 1)),
-                  InsertChip(label: tr('Aa velká/malá'), onTap: _upperSelection),
-                  InsertChip(label: tr('Vymazat vše'), onTap: _clearAll),
-                ],
-              ),
-            ),
-          ],
-        ),
-      )),
+                height: 50,
+                padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+                child: ListView(scrollDirection: Axis.horizontal, children: _chips())),
+        ],
+      ),
     );
   }
 }

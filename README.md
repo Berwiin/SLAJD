@@ -62,6 +62,14 @@ Telefon leží displejem nahoru pod šikmým sklem, kamera kouká skrz sklo. Skl
 
 Písma jsou z Google Fonts pod licencí SIL Open Font License (assets/fonts/OFL.txt).
 
+## Mac a Windows
+
+Na počítači má aplikace vlastní rozložení na šířku: vlevo seznam, uprostřed náhled a text, vpravo nastavení. Zkratky (na Macu Cmd, na Windows Ctrl):
+
+* `Cmd/Ctrl + Enter` spustit na celou obrazovku, `Esc` zpět
+* `Cmd/Ctrl + S` uložit panel, `Cmd/Ctrl + N` nový text
+* `Cmd/Ctrl + 1` a `2` přepnout Panel a Prompter
+
 ## English
 
 Full screen scrolling text that looks like a tram LED panel, plus a teleprompter.
@@ -71,3 +79,5 @@ Full screen scrolling text that looks like a tram LED panel, plus a teleprompter
 * **PANEL:** round or square LED, flip dots or smooth text, pixel and technical fonts, several messages (one per line) that scroll or rotate, live `{time}`, `{time:s}`, `{date}` and `{day}`, a fixed route number, colours, inversion, worn panel look, blinking, mirroring
 * **PROMPTER:** script list and editor, speed in words per minute, `[notes]` in another colour, `[PAUSE]` stops the text, reading line, countdown, Bluetooth remote or keyboard
 * **Teleprompter glass:** tap SET UP FOR GLASS. The text is mirrored, so it reads correctly in the reflection. If it is upside down, choose Vertical.
+
+**Mac and Windows** have their own wide layout: list on the left, preview and text in the middle, settings on the right. Cmd/Ctrl + Enter starts full screen, Esc returns, Cmd/Ctrl + S saves a panel, Cmd/Ctrl + N adds a script, Cmd/Ctrl + 1 and 2 switch modes.

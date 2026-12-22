@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'desktop.dart';
 import 'fonts.dart';
 import 'models.dart';
 import 'panel.dart';
@@ -20,7 +21,18 @@ class PanelHome extends StatefulWidget {
   State<PanelHome> createState() => _PanelHomeState();
 }
 
-class _PanelHomeState extends State<PanelHome> {
+class _PanelHomeState extends State<PanelHome> with DesktopKeys {
+  /// Ulozene panely v seznamu vlevo (jen pocitac).
+  List<SignConfig> _saved = [];
+  SignConfig? _picked;
+
+  @override
+  Map<LogicalKeyboardKey, VoidCallback> get desktopKeys => {
+        LogicalKeyboardKey.enter: _play,
+        LogicalKeyboardKey.numpadEnter: _play,
+        LogicalKeyboardKey.keyS: _save,
+      };
+
   SignConfig _cfg = const SignConfig();
   final _text = TextEditingController();
   final _prefix = TextEditingController();
@@ -30,6 +42,11 @@ class _PanelHomeState extends State<PanelHome> {
   @override
   void initState() {
     super.initState();
+    if (isDesktop) {
+      Store.loadSaved().then((l) {
+        if (mounted) setState(() => _saved = l);
+      });
+    }
     Store.loadCurrent().then((c) {
       if (!mounted) return;
       setState(() {
@@ -78,6 +95,10 @@ class _PanelHomeState extends State<PanelHome> {
     list.insert(0, _cfg);
     await Store.saveAll(list);
     if (!mounted) return;
+    setState(() {
+      _saved = list;
+      _picked = _cfg;
+    });
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(tr('Uloženo do seznamu')), duration: Duration(seconds: 1)),
@@ -99,10 +120,129 @@ class _PanelHomeState extends State<PanelHome> {
     _set(_cfg.copyWith(text: _text.text));
   }
 
+  void _pick(SignConfig c) {
+    setState(() {
+      _apply(c);
+      _picked = c;
+    });
+    _set(c);
+  }
+
+  void _setSaved(List<SignConfig> l) {
+    setState(() => _saved = l);
+    Store.saveAll(l);
+  }
+
+  void _removeSaved(SignConfig c) {
+    final i = _saved.indexWhere((x) => identical(x, c));
+    if (i < 0) return;
+    _setSaved([..._saved]..removeAt(i));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(tr('Smazáno: {t}', {'t': _nameOf(c)})),
+        action: SnackBarAction(
+          label: tr('VRÁTIT'),
+          onPressed: () {
+            if (mounted) _setSaved([..._saved]..insert(i.clamp(0, _saved.length), c));
+          },
+        ),
+      ),
+    );
+  }
+
+  String _nameOf(SignConfig c) {
+    final t = [if (c.prefix.isNotEmpty) c.prefix, c.text.replaceAll('\n', ' / ')].join('  ');
+    return t.trim().isEmpty ? tr('(prázdné)') : t;
+  }
+
+  Widget _desktop(double ratio) {
+    return DesktopWorkspace(
+      listTitle: tr('Uložené'),
+      listActions: [
+        MiniButton(icon: Icons.add_rounded, tooltip: tr('Uložit současný panel'), onPressed: _save),
+      ],
+      list: _saved.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Hint(tr('Zatím nic. Panel uložíš tlačítkem Uložit nahoře.')),
+            )
+          : ListView.builder(
+              itemCount: _saved.length,
+              itemBuilder: (_, i) {
+                final c = _saved[i];
+                return DesktopListRow(
+                  key: ObjectKey(c),
+                  title: _nameOf(c),
+                  subtitle: fontById(c.font).name,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: SizedBox(
+                      width: 54,
+                      height: 30,
+                      child: SignPanel(
+                          config: c.copyWith(
+                              toLeft: true, gap: GapMode.short, mode: DisplayMode.scroll, blink: 0, glow: false),
+                          still: true),
+                    ),
+                  ),
+                  selected: identical(c, _picked),
+                  onTap: () => _pick(c),
+                  menu: {
+                    tr('Spustit'): () {
+                      _pick(c);
+                      _play();
+                    },
+                    tr('Smazat'): () => _removeSaved(c),
+                  },
+                );
+              },
+            ),
+      title: tr('LED panel'),
+      tools: [
+        ToolButton(
+            icon: Icons.bookmark_add_outlined, label: tr('Uložit'), shortcut: shortcutLabel('S'), onPressed: _save),
+        ToolButton(
+            icon: Icons.play_arrow_rounded,
+            label: tr('Spustit'),
+            shortcut: '${tr('Celá obrazovka')}  ${shortcutLabel('Enter')}',
+            primary: true,
+            onPressed: _play),
+      ],
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Center(child: _preview(ratio))),
+            const SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _mainField()),
+                const SizedBox(width: 10),
+                SizedBox(width: 130, child: _prefixField(tr('Číslo linky'))),
+              ],
+            ),
+            const SizedBox(height: 4),
+            _linesHint(),
+            Wrap(runSpacing: 6, children: _chips()),
+          ],
+        ),
+      ),
+      inspector: [
+        Section(title: tr('PÍSMO'), children: [_fontPicker()]),
+        Section(title: tr('VZHLED'), children: _lookControls()),
+        Section(title: tr('POHYB'), children: _motionControls()),
+        Section(title: tr('OBRAZOVKA'), children: _screenControls()),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screen = playScreenSize(context);
     final ratio = screen.longestSide / screen.shortestSide;
+    if (isDesktop) return _loaded ? _desktop(ratio) : const SizedBox();
     return Column(
       children: [
         Expanded(
@@ -182,65 +322,68 @@ class _PanelHomeState extends State<PanelHome> {
   }
 
   Widget _textFields() {
-    final lines = _cfg.text.split('\n').where((l) => l.trim().isNotEmpty).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          controller: _text,
-          maxLength: 400,
-          minLines: 1,
-          maxLines: 5,
-          keyboardType: TextInputType.multiline,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
-          textCapitalization: TextCapitalization.sentences,
-          decoration: fieldDecoration(
-            tr('Text'),
-            suffix: _text.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white38),
-                    onPressed: () {
-                      _text.clear();
-                      _set(_cfg.copyWith(text: ''));
-                    },
-                  ),
-          ),
-          onChanged: (v) => _set(_cfg.copyWith(text: v)),
-        ),
-        Hint(lines > 1
-            ? tr(
-                lines < 5
-                    ? ('{n} zprávy. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.')
-                    : ('{n} zpráv. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.'),
-                {'n': lines})
-            : tr('Každý nový řádek je další zpráva. Čas a datum se samy aktualizují.')),
-        SizedBox(
-          height: 34,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              InsertChip(label: tr('+ čas'), accent: true, onTap: () => _insert(I18n.isEn ? '{time}' : '{čas}')),
-              InsertChip(
-                  label: tr('+ sekundy'), accent: true, onTap: () => _insert(I18n.isEn ? '{time:s}' : '{čas:s}')),
-              InsertChip(label: tr('+ datum'), accent: true, onTap: () => _insert(I18n.isEn ? '{date}' : '{datum}')),
-              InsertChip(label: tr('+ den'), accent: true, onTap: () => _insert(I18n.isEn ? '{day}' : '{den}')),
-              for (final s in const ['→', '←', '↑', '↓', '★', '♥', '♪', '⚠', '✓', '✕', '☺', '●', '▶', '°', '€'])
-                InsertChip(label: s, onTap: () => _insert(s)),
-            ],
-          ),
-        ),
+        _mainField(),
+        _linesHint(),
+        SizedBox(height: 34, child: ListView(scrollDirection: Axis.horizontal, children: _chips())),
         const SizedBox(height: 12),
-        TextField(
-          controller: _prefix,
-          maxLength: 6,
-          style: const TextStyle(fontSize: 16, color: Colors.white),
-          decoration: fieldDecoration(tr('Pevně vlevo (číslo linky)'), hint: tr('nepovinné, třeba 22')),
-          onChanged: (v) => _set(_cfg.copyWith(prefix: v)),
-        ),
+        _prefixField(tr('Pevně vlevo (číslo linky)')),
       ],
     );
   }
+
+  Widget _mainField() => TextField(
+        controller: _text,
+        maxLength: 400,
+        minLines: 1,
+        maxLines: isDesktop ? 3 : 5,
+        keyboardType: TextInputType.multiline,
+        style: TextStyle(fontSize: isDesktop ? 16 : 20, fontWeight: FontWeight.w700, color: Colors.white),
+        textCapitalization: TextCapitalization.sentences,
+        decoration: fieldDecoration(
+          tr('Text'),
+          suffix: _text.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white38),
+                  onPressed: () {
+                    _text.clear();
+                    _set(_cfg.copyWith(text: ''));
+                  },
+                ),
+        ),
+        onChanged: (v) => _set(_cfg.copyWith(text: v)),
+      );
+
+  Widget _linesHint() {
+    final lines = _cfg.text.split('\n').where((l) => l.trim().isNotEmpty).length;
+    return Hint(lines > 1
+        ? tr(
+            lines < 5
+                ? ('{n} zprávy. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.')
+                : ('{n} zpráv. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.'),
+            {'n': lines})
+        : tr('Každý nový řádek je další zpráva. Čas a datum se samy aktualizují.'));
+  }
+
+  List<Widget> _chips() => [
+        InsertChip(label: tr('+ čas'), accent: true, onTap: () => _insert(I18n.isEn ? '{time}' : '{čas}')),
+        InsertChip(label: tr('+ sekundy'), accent: true, onTap: () => _insert(I18n.isEn ? '{time:s}' : '{čas:s}')),
+        InsertChip(label: tr('+ datum'), accent: true, onTap: () => _insert(I18n.isEn ? '{date}' : '{datum}')),
+        InsertChip(label: tr('+ den'), accent: true, onTap: () => _insert(I18n.isEn ? '{day}' : '{den}')),
+        for (final s in const ['→', '←', '↑', '↓', '★', '♥', '♪', '⚠', '✓', '✕', '☺', '●', '▶', '°', '€'])
+          InsertChip(label: s, onTap: () => _insert(s)),
+      ];
+
+  Widget _prefixField(String label) => TextField(
+        controller: _prefix,
+        maxLength: 6,
+        style: const TextStyle(fontSize: 16, color: Colors.white),
+        decoration: fieldDecoration(label, hint: isDesktop ? '22' : tr('nepovinné, třeba 22')),
+        onChanged: (v) => _set(_cfg.copyWith(prefix: v)),
+      );
 
   // ------------------------------------------------------------------ pisma
 
@@ -288,13 +431,16 @@ class _PanelHomeState extends State<PanelHome> {
       ),
       const SizedBox(height: 14),
       FieldLabel(tr('Barva'), value: tr(colorById(_cfg.color).name)),
-      SizedBox(
-        height: 40,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [for (final c in kColors) _swatch(c)],
+      if (isDesktop)
+        Wrap(children: [for (final c in kColors) _swatch(c)])
+      else
+        SizedBox(
+          height: 40,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [for (final c in kColors) _swatch(c)],
+          ),
         ),
-      ),
       if (_cfg.color == kCustom) ...[
         const SizedBox(height: 6),
         _hueSlider(),
