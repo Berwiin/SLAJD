@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'i18n.dart';
 import 'panel_home.dart';
 import 'prompter_home.dart';
 import 'ui.dart';
@@ -63,6 +64,38 @@ class _RootPageState extends State<RootPage> {
     );
   }
 
+  void _pickLanguage() {
+    FocusScope.of(context).unfocus();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) {
+        Widget row(AppLang l, String title, [String? sub]) => ListTile(
+              title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 15)),
+              subtitle: sub == null ? null : Text(sub, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+              trailing: I18n.setting.value == l ? const Icon(Icons.check_rounded, color: kAmber) : null,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                Navigator.of(ctx).pop();
+                I18n.set(l);
+              },
+            );
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 16),
+              Text(tr('Jazyk'), style: const TextStyle(color: kAmber, fontSize: 13, letterSpacing: 1.5)),
+              row(AppLang.auto, tr('Automaticky'), tr('Podle jazyka iPhonu')),
+              row(AppLang.cs, 'Čeština'),
+              row(AppLang.en, 'English'),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _header() {
     Widget tab(int i, String label, IconData icon) {
       final sel = _tab == i;
@@ -71,7 +104,7 @@ class _RootPageState extends State<RootPage> {
         onTap: () => _select(i),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: sel ? kAmber : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
@@ -107,6 +140,12 @@ class _RootPageState extends State<RootPage> {
               letterSpacing: 2,
               shadows: [Shadow(color: Color(0x88FFA21F), blurRadius: 14)],
             ),
+          ),
+          IconButton(
+            tooltip: tr('Jazyk'),
+            visualDensity: VisualDensity.compact,
+            onPressed: _pickLanguage,
+            icon: const Icon(Icons.language_rounded, size: 20, color: Colors.white38),
           ),
           const Spacer(),
           Container(

@@ -1,6 +1,14 @@
 # SLAJD
 
+[English below](#english)
+
 Jezdící text přes celou obrazovku iPhonu jako LED panel v tramvaji, a k tomu teleprompter.
+
+## Instalace
+
+Hotová `SLAJD.ipa` je v Releases, nainstaluješ ji přes SideStore nebo FlareStore.
+
+Aplikace je česky i anglicky. Jazyk se řídí iPhonem, nebo ho přepneš ikonou zeměkoule nahoře.
 
 ## Sestavení
 
@@ -46,3 +54,13 @@ Při čtení: klepnutí pauza, tažení posun, dva prsty velikost písma. Blueto
 Telefon leží displejem nahoru pod šikmým sklem, kamera kouká skrz sklo. Sklo obraz zrcadlí, proto zapni zrcadlení Vodorovně (nebo tlačítko Nastavit pro sklo). Když je text v odrazu vzhůru nohama, zvol Svisle. Černé pozadí se ve skle neodráží, takže je vidět jen text.
 
 Písma jsou z Google Fonts pod licencí SIL Open Font License (assets/fonts/OFL.txt).
+
+## English
+
+Full screen scrolling text for iPhone that looks like a tram LED panel, plus a teleprompter.
+
+**Install:** get `SLAJD.ipa` from Releases and install it with SideStore or FlareStore. **Build:** run `bash build_ipa.sh` on a Mac with Flutter and Xcode. The app follows the iPhone language (Czech or English), or tap the globe icon to switch.
+
+* **PANEL:** round or square LED, flip dots or smooth text, pixel and technical fonts, several messages (one per line) that scroll or rotate, live `{time}`, `{time:s}`, `{date}` and `{day}`, a fixed route number, colours, inversion, worn panel look, blinking, mirroring
+* **PROMPTER:** script list and editor, speed in words per minute, `[notes]` in another colour, `[PAUSE]` stops the text, reading line, countdown, Bluetooth remote or keyboard
+* **Teleprompter glass:** tap SET UP FOR GLASS. The text is mirrored, so it reads correctly in the reflection. If it is upside down, choose Vertical.

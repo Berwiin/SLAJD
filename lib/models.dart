@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import 'i18n.dart';
+
 enum PanelStyle { ledRound, ledSquare, flipDot, smooth }
 
 enum GapMode { full, half, short }
@@ -51,7 +53,11 @@ PanelColor colorById(String id) => kColors.firstWhere((c) => c.id == id, orElse:
 
 const List<String> kWeekdays = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
 
-final RegExp _tokenRe = RegExp(r'\{(čas|cas)(:s)?\}|\{datum\}|\{den\}', caseSensitive: false);
+const List<String> kWeekdaysEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const List<String> kMonthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Ceske i anglicke znacky funguji v obou jazycich.
+final RegExp _tokenRe = RegExp(r'\{(čas|cas|time)(:s)?\}|\{(datum|date)\}|\{(den|day)\}', caseSensitive: false);
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -59,9 +65,11 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String expandTokens(String s, DateTime now) {
   if (!s.contains('{')) return s;
   return s.replaceAllMapped(_tokenRe, (m) {
-    final t = m[0]!.toLowerCase();
-    if (t.startsWith('{datum')) return '${now.day}. ${now.month}. ${now.year}';
-    if (t.startsWith('{den')) return kWeekdays[now.weekday - 1];
+    final en = I18n.isEn;
+    if (m[3] != null) {
+      return en ? '${now.day} ${kMonthsEn[now.month - 1]} ${now.year}' : '${now.day}. ${now.month}. ${now.year}';
+    }
+    if (m[4] != null) return (en ? kWeekdaysEn : kWeekdays)[now.weekday - 1];
     final hm = '${now.hour}:${_two(now.minute)}';
     return m[2] != null ? '$hm:${_two(now.second)}' : hm;
   });

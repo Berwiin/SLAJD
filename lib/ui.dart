@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'i18n.dart';
 
 const Color kAmber = Color(0xFFFFA21F);
 const Color kBg = Color(0xFF07080A);
@@ -188,8 +189,8 @@ class SquareButton extends StatelessWidget {
 
 class PlayButton extends StatelessWidget {
   final VoidCallback? onPressed;
-  final String label;
-  const PlayButton({super.key, required this.onPressed, this.label = 'SPUSTIT'});
+  final String? label;
+  const PlayButton({super.key, required this.onPressed, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +205,8 @@ class PlayButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         icon: const Icon(Icons.play_arrow_rounded, size: 28),
-        label: Text(label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 3)),
+        label: Text(label ?? tr('SPUSTIT'),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 3)),
       ),
     );
   }

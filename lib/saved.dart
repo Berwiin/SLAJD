@@ -6,6 +6,7 @@ import 'ui.dart';
 import 'models.dart';
 import 'panel.dart';
 import 'store.dart';
+import 'i18n.dart';
 
 class SavedChoice {
   final SignConfig config;
@@ -44,16 +45,16 @@ class _SavedPageState extends State<SavedPage> {
       appBar: AppBar(
         backgroundColor: kBg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('ULOŽENÉ', style: TextStyle(fontSize: 15, letterSpacing: 3, fontWeight: FontWeight.w800)),
+        title: Text(tr('ULOŽENÉ'), style: TextStyle(fontSize: 15, letterSpacing: 3, fontWeight: FontWeight.w800)),
       ),
       body: items == null
           ? const SizedBox()
           : items.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Text(
-                      'Zatím nic. Ulož si text tlačítkem se záložkou vedle SPUSTIT.',
+                      tr('Zatím nic. Ulož si text tlačítkem se záložkou vedle SPUSTIT.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white38, height: 1.5),
                     ),
@@ -100,14 +101,14 @@ class _SavedPageState extends State<SavedPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title.isEmpty ? '(prázdné)' : title,
+                        title.isEmpty ? tr('(prázdné)') : title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${fontById(c.font).name} · ${kStyleNames[c.style]} · ${colorById(c.color).name}',
+                        '${fontById(c.font).name} · ${tr(kStyleNames[c.style]!)} · ${tr(colorById(c.color).name)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 10.5, color: Colors.white38),

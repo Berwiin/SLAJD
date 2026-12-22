@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'prompter_models.dart';
+import 'i18n.dart';
 
 /// Jeden odstavec textu, uz rozlozeny na radky.
 class PrompterPara {
@@ -90,7 +91,7 @@ class PrompterLayout {
         plain(line.substring(last, m.start));
         if (isPauseMarker(m[1]!)) {
           pauseIdx.add(len);
-          const label = '■ PAUZA ■';
+          final label = tr('■ PAUZA ■');
           spans.add(TextSpan(text: label, style: pauseStyle));
           len += label.length;
         } else {
@@ -118,7 +119,7 @@ class PrompterLayout {
     final endY = y;
     final endTp = TextPainter(
       text: TextSpan(
-        text: '■ KONEC ■',
+        text: tr('■ KONEC ■'),
         style: base.merge(pauseStyle).copyWith(color: cs.fg.withValues(alpha: 0.45)),
       ),
       textAlign: align,
@@ -291,7 +292,9 @@ class PrompterPainter extends CustomPainter {
       final fs = (size.height * 0.035).clamp(11.0, 18.0);
       final tp = TextPainter(
         text: TextSpan(
-          text: '${formatDuration(clock.elapsed)}   ZBÝVÁ ${formatDuration(left)}   ${s.wpm.round()} SL/MIN',
+          text: '${formatDuration(clock.elapsed)}   ${tr('ZBÝVÁ')} ${formatDuration(left)}   ${tr('{n} SL/MIN', {
+                'n': s.wpm.round()
+              })}',
           style: TextStyle(
             fontFamily: 'JetBrainsMono',
             fontSize: fs,
@@ -301,6 +304,11 @@ class PrompterPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
+      // Podklad, at se cas neprekryva s ctenym textem.
+      canvas.drawRect(
+        Rect.fromLTWH(0, size.height - tp.height - 16, size.width, tp.height + 13),
+        Paint()..color = cs.bg,
+      );
       tp.paint(canvas, Offset(12, size.height - tp.height - 10));
       tp.dispose();
     }

@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
+import 'i18n.dart';
 
 /// Jeden text pro teleprompter.
 class Script {
@@ -27,7 +28,7 @@ class Script {
   String get displayTitle {
     if (title.trim().isNotEmpty) return title.trim();
     final first = body.trim().split('\n').first.trim();
-    if (first.isEmpty) return 'Bez názvu';
+    if (first.isEmpty) return tr('Bez názvu');
     return first.length > 42 ? '${first.substring(0, 42)}…' : first;
   }
 
@@ -111,7 +112,7 @@ const List<String> kPrompterFonts = [
 /// Jmeno, pod kterym Flutter na iPhonu najde systemove pismo SF Pro.
 const String kSystemFont = 'CupertinoSystemDisplay';
 
-String prompterFontName(String id) => id == 'system' ? 'Systémové' : fontById(id).name;
+String prompterFontName(String id) => id == 'system' ? tr('Systémové') : fontById(id).name;
 
 /// 0 = bez zrcadleni, 1 = vodorovne (sklo), 2 = svisle (sklo, telefon otoceny),
 /// 3 = otoceni o 180 stupnu bez zrcadleni.
@@ -321,6 +322,22 @@ Pro teleprompter se sklem zapni zrcadlení. Telefon leží displejem nahoru pod 
 
 Hodně štěstí při natáčení!''';
 
+const String kDemoScriptEn = '''Welcome to the SLAJD teleprompter.
+
+The text moves by itself and you read at the arrow on the left. Speed is set in words per minute, so when you make the font bigger, your reading pace stays the same.
+
+[This is a note in square brackets. It has a different colour and does not count towards the length.]
+
+Tap to stop the text and tap again to continue. Drag with a finger to move it by hand, use two fingers to change the font size.
+
+When you write a pause marker, the text stops there by itself.
+
+[PAUSE]
+
+For a teleprompter with glass, turn on mirroring. The phone lies screen up under the glass and the text reads correctly in the reflection.
+
+Good luck with filming!''';
+
 class PrompterStore {
   static const _kScripts = 'scripts';
   static const _kSettings = 'prompter';
@@ -331,7 +348,7 @@ class PrompterStore {
     final p = await SharedPreferences.getInstance();
     if (p.getBool(_kSeeded) != true) {
       await p.setBool(_kSeeded, true);
-      final demo = [Script.create(title: 'Ukázka', body: kDemoScript)];
+      final demo = [Script.create(title: tr('Ukázka'), body: I18n.isEn ? kDemoScriptEn : kDemoScript)];
       await saveScripts(demo);
       return demo;
     }

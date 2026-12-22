@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'i18n.dart';
 import 'models.dart';
 
 /// Ulozeni aktualniho nastaveni a seznamu ulozenych textu.
@@ -31,10 +32,11 @@ class Store {
     final p = await SharedPreferences.getInstance();
     if (p.getBool(_kSeeded) != true) {
       await p.setBool(_kSeeded, true);
+      final en = I18n.isEn;
       final seed = [
         const SignConfig(text: 'SLAJD'),
-        const SignConfig(
-          text: 'BÍLÁ HORA\nPŘES MALOSTRANSKOU',
+        SignConfig(
+          text: en ? 'CITY CENTRE\nVIA MAIN STATION' : 'BÍLÁ HORA\nPŘES MALOSTRANSKOU',
           prefix: '22',
           font: 'jersey10',
           rows: 14,
@@ -42,8 +44,8 @@ class Store {
           transition: Transition.up,
           hold: 3,
         ),
-        const SignConfig(
-          text: 'MIMO PROVOZ',
+        SignConfig(
+          text: en ? 'NOT IN SERVICE' : 'MIMO PROVOZ',
           font: 'micro5',
           color: 'yellow',
           style: PanelStyle.flipDot,
@@ -52,7 +54,11 @@ class Store {
           centerIfFits: true,
           worn: true,
         ),
-        const SignConfig(text: 'Je {čas}, {den} {datum}', font: 'vt323', color: 'green', rows: 18),
+        SignConfig(
+            text: en ? 'It is {time}, {day} {date}' : 'Je {čas}, {den} {datum}',
+            font: 'vt323',
+            color: 'green',
+            rows: 18),
         const SignConfig(text: 'Martin', font: 'chakra', style: PanelStyle.smooth, color: 'cyan', speed: 22),
       ];
       await saveAll(seed);

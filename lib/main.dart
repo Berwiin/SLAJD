@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n.dart';
 import 'root.dart';
 import 'ui.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await I18n.load();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const SlajdApp());
 }
@@ -51,7 +53,11 @@ class SlajdApp extends StatelessWidget {
           actionTextColor: kAmber,
         ),
       ),
-      home: const RootPage(),
+      // Po zmene jazyka se cely obsah postavi znovu.
+      home: ValueListenableBuilder<AppLang>(
+        valueListenable: I18n.setting,
+        builder: (_, __, ___) => RootPage(key: ValueKey(I18n.code)),
+      ),
     );
   }
 }

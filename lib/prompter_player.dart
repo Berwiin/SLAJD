@@ -8,6 +8,7 @@ import 'prompter_models.dart';
 import 'prompter_view.dart';
 import 'store.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Cteni textu pres celou obrazovku.
 /// Vraci upravene nastaveni (rychlost, velikost pisma, zrcadleni), at se pamatuje.
@@ -164,13 +165,13 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
   void _speed(double delta) {
     HapticFeedback.selectionClick();
     setState(() => _s = _s.copyWith(wpm: (_s.wpm + delta).clamp(40, 320).toDouble()));
-    _flash('${_s.wpm.round()} slov/min');
+    _flash(tr('{n} slov/min', {'n': _s.wpm.round()}));
   }
 
   void _cycleMirror() {
     HapticFeedback.selectionClick();
     setState(() => _s = _s.copyWith(mirror: (_s.mirror + 1) % 4));
-    _flash('Zrcadlení: ${kMirrorNames[_s.mirror]}');
+    _flash(tr('Zrcadlení: {m}', {'m': tr(kMirrorNames[_s.mirror])}));
   }
 
   void _flash(String text) {
@@ -333,7 +334,7 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
     final lay = _layout;
     final end = (lay?.endY ?? 1).clamp(1.0, double.infinity);
     final pos = (_clock.offset / end).clamp(0.0, 1.0);
-    final status = _clock.ended ? 'KONEC  ·  klepni pro start znovu' : 'PAUZA  ·  klepni pro pokračování';
+    final status = _clock.ended ? tr('KONEC  ·  klepni pro start znovu') : tr('PAUZA  ·  klepni pro pokračování');
 
     return Container(
       color: Colors.black.withValues(alpha: 0.35),
@@ -360,7 +361,7 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
                       children: [
                         const Icon(Icons.flip_rounded, color: Colors.white, size: 20),
                         const SizedBox(width: 8),
-                        Text(kMirrorNames[_s.mirror].toUpperCase(),
+                        Text(tr(kMirrorNames[_s.mirror]).toUpperCase(),
                             style: const TextStyle(color: Colors.white, fontSize: 12, letterSpacing: 1.2)),
                       ],
                     ),
@@ -411,7 +412,7 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
                             color: Colors.black.withValues(alpha: 0.75),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Text('${_s.wpm.round()} SL/MIN',
+                          child: Text(tr('{n} SL/MIN', {'n': _s.wpm.round()}),
                               style: const TextStyle(color: kAmber, fontSize: 12, letterSpacing: 1.5)),
                         ),
                       ],

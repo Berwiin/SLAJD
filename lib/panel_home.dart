@@ -10,6 +10,7 @@ import 'player.dart';
 import 'saved.dart';
 import 'store.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Zalozka PANEL: nastaveni jezdiciho textu.
 class PanelHome extends StatefulWidget {
@@ -79,7 +80,7 @@ class _PanelHomeState extends State<PanelHome> {
     if (!mounted) return;
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Uloženo do seznamu'), duration: Duration(seconds: 1)),
+      SnackBar(content: Text(tr('Uloženo do seznamu')), duration: Duration(seconds: 1)),
     );
   }
 
@@ -114,17 +115,17 @@ class _PanelHomeState extends State<PanelHome> {
                     _preview(ratio),
                     const SizedBox(height: 18),
                     _textFields(),
-                    Section(title: 'PÍSMO', children: [_fontPicker()]),
-                    Section(title: 'VZHLED', children: _lookControls()),
-                    Section(title: 'POHYB', children: _motionControls()),
-                    Section(title: 'OBRAZOVKA', children: _screenControls()),
+                    Section(title: tr('PÍSMO'), children: [_fontPicker()]),
+                    Section(title: tr('VZHLED'), children: _lookControls()),
+                    Section(title: tr('POHYB'), children: _motionControls()),
+                    Section(title: tr('OBRAZOVKA'), children: _screenControls()),
                   ],
                 ),
         ),
         BottomBar(children: [
-          SquareButton(icon: Icons.list_rounded, onPressed: _openSaved, tooltip: 'Uložené'),
+          SquareButton(icon: Icons.list_rounded, onPressed: _openSaved, tooltip: tr('Uložené')),
           const SizedBox(width: 10),
-          SquareButton(icon: Icons.bookmark_add_outlined, onPressed: _save, tooltip: 'Uložit'),
+          SquareButton(icon: Icons.bookmark_add_outlined, onPressed: _save, tooltip: tr('Uložit')),
           const SizedBox(width: 10),
           Expanded(child: PlayButton(onPressed: _play)),
         ]),
@@ -162,12 +163,12 @@ class _PanelHomeState extends State<PanelHome> {
                       color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.fullscreen, size: 14, color: Colors.white70),
                         SizedBox(width: 4),
-                        Text('NÁHLED', style: TextStyle(fontSize: 10, color: Colors.white70, letterSpacing: 1)),
+                        Text(tr('NÁHLED'), style: TextStyle(fontSize: 10, color: Colors.white70, letterSpacing: 1)),
                       ],
                     ),
                   ),
@@ -194,7 +195,7 @@ class _PanelHomeState extends State<PanelHome> {
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
           textCapitalization: TextCapitalization.sentences,
           decoration: fieldDecoration(
-            'Text',
+            tr('Text'),
             suffix: _text.text.isEmpty
                 ? null
                 : IconButton(
@@ -208,17 +209,22 @@ class _PanelHomeState extends State<PanelHome> {
           onChanged: (v) => _set(_cfg.copyWith(text: v)),
         ),
         Hint(lines > 1
-            ? '$lines ${lines < 5 ? 'zprávy' : 'zpráv'}. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.'
-            : 'Každý nový řádek je další zpráva. Čas a datum se samy aktualizují.'),
+            ? tr(
+                lines < 5
+                    ? ('{n} zprávy. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.')
+                    : ('{n} zpráv. Každý řádek je samostatná zpráva, v Pohybu si vyber Jízdu nebo Střídání.'),
+                {'n': lines})
+            : tr('Každý nový řádek je další zpráva. Čas a datum se samy aktualizují.')),
         SizedBox(
           height: 34,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              InsertChip(label: '+ čas', accent: true, onTap: () => _insert('{čas}')),
-              InsertChip(label: '+ sekundy', accent: true, onTap: () => _insert('{čas:s}')),
-              InsertChip(label: '+ datum', accent: true, onTap: () => _insert('{datum}')),
-              InsertChip(label: '+ den', accent: true, onTap: () => _insert('{den}')),
+              InsertChip(label: tr('+ čas'), accent: true, onTap: () => _insert(I18n.isEn ? '{time}' : '{čas}')),
+              InsertChip(
+                  label: tr('+ sekundy'), accent: true, onTap: () => _insert(I18n.isEn ? '{time:s}' : '{čas:s}')),
+              InsertChip(label: tr('+ datum'), accent: true, onTap: () => _insert(I18n.isEn ? '{date}' : '{datum}')),
+              InsertChip(label: tr('+ den'), accent: true, onTap: () => _insert(I18n.isEn ? '{day}' : '{den}')),
               for (final s in const ['→', '←', '↑', '↓', '★', '♥', '♪', '⚠', '✓', '✕', '☺', '●', '▶', '°', '€'])
                 InsertChip(label: s, onTap: () => _insert(s)),
             ],
@@ -229,7 +235,7 @@ class _PanelHomeState extends State<PanelHome> {
           controller: _prefix,
           maxLength: 6,
           style: const TextStyle(fontSize: 16, color: Colors.white),
-          decoration: fieldDecoration('Pevně vlevo (číslo linky)', hint: 'nepovinné, třeba 22'),
+          decoration: fieldDecoration(tr('Pevně vlevo (číslo linky)'), hint: tr('nepovinné, třeba 22')),
           onChanged: (v) => _set(_cfg.copyWith(prefix: v)),
         ),
       ],
@@ -250,7 +256,7 @@ class _PanelHomeState extends State<PanelHome> {
                 for (final f in kFonts.where((f) => f.group == g))
                   FontTile(
                     name: f.name,
-                    hint: f.hint,
+                    hint: tr(f.hint),
                     style: f.style(f.isPixel ? (f.pxEm! * 2).clamp(14, 26).toDouble() : 16),
                     selected: _cfg.font == f.id,
                     onTap: () => _set(_cfg.copyWith(font: f.id)),
@@ -262,9 +268,9 @@ class _PanelHomeState extends State<PanelHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        group('Pixely a LED', 'led'),
+        group(tr('Pixely a LED'), 'led'),
         const SizedBox(height: 12),
-        group('Technická', 'tech'),
+        group(tr('Technická'), 'tech'),
       ],
     );
   }
@@ -273,15 +279,15 @@ class _PanelHomeState extends State<PanelHome> {
 
   List<Widget> _lookControls() {
     return [
-      const FieldLabel('Styl'),
+      FieldLabel(tr('Styl')),
       Pills<PanelStyle>(
         values: PanelStyle.values,
         selected: _cfg.style,
-        label: (s) => kStyleNames[s]!.replaceFirst(' ', '\n'),
+        label: (s) => tr(kStyleNames[s]!).replaceFirst(' ', '\n'),
         onChanged: (s) => _set(_cfg.copyWith(style: s)),
       ),
       const SizedBox(height: 14),
-      FieldLabel('Barva', value: colorById(_cfg.color).name),
+      FieldLabel(tr('Barva'), value: tr(colorById(_cfg.color).name)),
       SizedBox(
         height: 40,
         child: ListView(
@@ -294,7 +300,7 @@ class _PanelHomeState extends State<PanelHome> {
         _hueSlider(),
       ],
       const SizedBox(height: 10),
-      FieldLabel('Jas bodů', value: '${(_cfg.dim * 100).round()} %'),
+      FieldLabel(tr('Jas bodů'), value: '${(_cfg.dim * 100).round()} %'),
       Slider(
         min: 0.2,
         max: 1,
@@ -302,7 +308,7 @@ class _PanelHomeState extends State<PanelHome> {
         onChanged: (v) => _set(_cfg.copyWith(dim: v)),
       ),
       if (_cfg.isDots) ...[
-        FieldLabel('Výška panelu', value: '${_cfg.rows} bodů'),
+        FieldLabel(tr('Výška panelu'), value: tr('{n} bodů', {'n': _cfg.rows})),
         Slider(
           min: 7,
           max: 48,
@@ -311,7 +317,7 @@ class _PanelHomeState extends State<PanelHome> {
           onChanged: (v) => _set(_cfg.copyWith(rows: v.round())),
         ),
       ],
-      FieldLabel('Rozestup písmen', value: '${_cfg.spacing}'),
+      FieldLabel(tr('Rozestup písmen'), value: '${_cfg.spacing}'),
       Slider(
         min: 0,
         max: 6,
@@ -319,19 +325,22 @@ class _PanelHomeState extends State<PanelHome> {
         value: _cfg.spacing.toDouble(),
         onChanged: (v) => _set(_cfg.copyWith(spacing: v.round())),
       ),
-      SwitchRow(title: 'Velká písmena', value: _cfg.upper, onChanged: (v) => _set(_cfg.copyWith(upper: v))),
+      SwitchRow(title: tr('Velká písmena'), value: _cfg.upper, onChanged: (v) => _set(_cfg.copyWith(upper: v))),
       if (_cfg.style != PanelStyle.flipDot)
         SwitchRow(
-            title: 'Záře', sub: 'Světlo kolem bodů', value: _cfg.glow, onChanged: (v) => _set(_cfg.copyWith(glow: v))),
+            title: tr('Záře'),
+            sub: tr('Světlo kolem bodů'),
+            value: _cfg.glow,
+            onChanged: (v) => _set(_cfg.copyWith(glow: v))),
       SwitchRow(
-          title: 'Inverze',
-          sub: 'Svítí pozadí, písmena jsou tmavá',
+          title: tr('Inverze'),
+          sub: tr('Svítí pozadí, písmena jsou tmavá'),
           value: _cfg.invert,
           onChanged: (v) => _set(_cfg.copyWith(invert: v))),
       if (_cfg.isDots)
         SwitchRow(
-            title: 'Opotřebený panel',
-            sub: 'Pár mrtvých bodů a nestejný jas jako ve staré tramvaji',
+            title: tr('Opotřebený panel'),
+            sub: tr('Pár mrtvých bodů a nestejný jas jako ve staré tramvaji'),
             value: _cfg.worn,
             onChanged: (v) => _set(_cfg.copyWith(worn: v))),
     ];
@@ -403,25 +412,25 @@ class _PanelHomeState extends State<PanelHome> {
   List<Widget> _motionControls() {
     final alt = _cfg.mode == DisplayMode.alternate;
     return [
-      const FieldLabel('Zobrazení'),
+      FieldLabel(tr('Zobrazení')),
       Pills<DisplayMode>(
         values: DisplayMode.values,
         selected: _cfg.mode,
-        label: (m) => m == DisplayMode.scroll ? 'Jízda' : 'Střídání zpráv',
+        label: (m) => m == DisplayMode.scroll ? tr('Jízda') : tr('Střídání zpráv'),
         onChanged: (m) => _set(_cfg.copyWith(mode: m)),
       ),
       Hint(alt
-          ? 'Zprávy se ukazují jedna po druhé. Dlouhá zpráva, která se nevejde, jednou projede.'
-          : 'Text projíždí přes celý panel, víc zpráv jede za sebou.'),
-      const FieldLabel('Směr'),
+          ? tr('Zprávy se ukazují jedna po druhé. Dlouhá zpráva, která se nevejde, jednou projede.')
+          : tr('Text projíždí přes celý panel, víc zpráv jede za sebou.')),
+      FieldLabel(tr('Směr')),
       Pills<bool>(
         values: const [true, false],
         selected: _cfg.toLeft,
-        label: (v) => v ? '←  Doleva' : 'Doprava  →',
+        label: (v) => v ? tr('←  Doleva') : tr('Doprava  →'),
         onChanged: (v) => _set(_cfg.copyWith(toLeft: v)),
       ),
       const SizedBox(height: 10),
-      FieldLabel('Rychlost', value: '${_cfg.speed.round()}'),
+      FieldLabel(tr('Rychlost'), value: '${_cfg.speed.round()}'),
       Slider(
         min: 2,
         max: 60,
@@ -429,7 +438,7 @@ class _PanelHomeState extends State<PanelHome> {
         onChanged: (v) => _set(_cfg.copyWith(speed: v)),
       ),
       if (alt) ...[
-        FieldLabel('Doba zobrazení zprávy', value: '${_cfg.hold.toStringAsFixed(1)} s'),
+        FieldLabel(tr('Doba zobrazení zprávy'), value: '${_cfg.hold.toStringAsFixed(1)} s'),
         Slider(
           min: 0.5,
           max: 10,
@@ -437,40 +446,40 @@ class _PanelHomeState extends State<PanelHome> {
           value: _cfg.hold.clamp(0.5, 10).toDouble(),
           onChanged: (v) => _set(_cfg.copyWith(hold: v)),
         ),
-        const FieldLabel('Nájezd zprávy'),
+        FieldLabel(tr('Nájezd zprávy')),
         Pills<Transition>(
           values: Transition.values,
           selected: _cfg.transition,
-          label: (t) => kTransitionNames[t]!,
+          label: (t) => tr(kTransitionNames[t]!),
           onChanged: (t) => _set(_cfg.copyWith(transition: t)),
         ),
         const SizedBox(height: 14),
       ] else ...[
-        const FieldLabel('Mezera před dalším průjezdem'),
+        FieldLabel(tr('Mezera před dalším průjezdem')),
         Pills<GapMode>(
           values: GapMode.values,
           selected: _cfg.gap,
           label: (g) => switch (g) {
-            GapMode.full => 'Celá šířka',
-            GapMode.half => 'Polovina',
-            GapMode.short => 'Krátká',
+            GapMode.full => tr('Celá šířka'),
+            GapMode.half => tr('Polovina'),
+            GapMode.short => tr('Krátká'),
           },
           onChanged: (g) => _set(_cfg.copyWith(gap: g)),
         ),
         const SizedBox(height: 14),
       ],
-      const FieldLabel('Blikání'),
+      FieldLabel(tr('Blikání')),
       Pills<int>(
         values: const [0, 1, 2],
         selected: _cfg.blink,
-        label: (b) => const ['Ne', 'Pomalu', 'Rychle'][b],
+        label: (b) => [tr('Ne'), tr('Pomalu'), tr('Rychle')][b],
         onChanged: (b) => _set(_cfg.copyWith(blink: b)),
       ),
       if (!alt) ...[
         const SizedBox(height: 6),
         SwitchRow(
-            title: 'Stát, když se vejde',
-            sub: 'Krátký text zůstane uprostřed',
+            title: tr('Stát, když se vejde'),
+            sub: tr('Krátký text zůstane uprostřed'),
             value: _cfg.centerIfFits,
             onChanged: (v) => _set(_cfg.copyWith(centerIfFits: v))),
       ],
@@ -480,13 +489,13 @@ class _PanelHomeState extends State<PanelHome> {
   List<Widget> _screenControls() {
     return [
       SwitchRow(
-          title: 'Maximální jas',
-          sub: 'Při přehrávání, pak se jas vrátí',
+          title: tr('Maximální jas'),
+          sub: tr('Při přehrávání, pak se jas vrátí'),
           value: _cfg.maxBrightness,
           onChanged: (v) => _set(_cfg.copyWith(maxBrightness: v))),
       SwitchRow(
-          title: 'Zrcadlit',
-          sub: 'Pro čtení v odrazu, třeba ve skle',
+          title: tr('Zrcadlit'),
+          sub: tr('Pro čtení v odrazu, třeba ve skle'),
           value: _cfg.mirror,
           onChanged: (v) => _set(_cfg.copyWith(mirror: v))),
     ];

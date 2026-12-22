@@ -1,0 +1,44 @@
+name: Release SLAJD
+
+# Tag v* (napriklad v1.2.0) nebo rucni spusteni sestavi IPA a da ji do Releases.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter test
+
+  release:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash build_ipa.sh
+      - id: ver
+        run: echo "tag=v$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: SLAJD ${{ steps.ver.outputs.tag }}
+          files: build/ipa/SLAJD.ipa
+          fail_on_unmatched_files: true
+          body: |
+            **Česky:** Jezdící text jako LED panel v tramvaji a teleprompter se zrcadlením pro sklo. Aplikace je nově i v angličtině. Jazyk se řídí iPhonem, nebo ho přepneš ikonou zeměkoule nahoře.
+
+            **English:** Scrolling text like a tram LED panel, plus a teleprompter with mirroring for glass. The app is now in English too. It follows the iPhone language, or tap the globe icon at the top to switch.
+
+            SLAJD.ipa: iPhone, iOS 15+. Nepodepsaná, instalace přes SideStore nebo FlareStore / unsigned, install with SideStore or FlareStore.

@@ -7,6 +7,7 @@ import 'ui.dart';
 import 'models.dart';
 import 'panel.dart';
 import 'store.dart';
+import 'i18n.dart';
 
 /// Cela obrazovka na sirku, jen jezdici text.
 /// Klepnuti ukaze ovladani, ktere samo zase zmizi.
@@ -163,7 +164,7 @@ class _PlayerPageState extends State<PlayerPage> {
                       color: Colors.black.withValues(alpha: 0.72),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text('RYCHLOST ${_cfg.speed.round()}',
+                    child: Text(tr('RYCHLOST {n}', {'n': _cfg.speed.round()}),
                         style: const TextStyle(color: kAmber, fontSize: 12, letterSpacing: 1.5)),
                   ),
                 ],

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'prompter_models.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Uprava jednoho textu. Uklada se prubezne, vysledek 'play' znamena hned cist.
 class ScriptEditorPage extends StatefulWidget {
@@ -73,7 +74,7 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
     final sel = _body.selection;
     if (!sel.isValid || sel.isCollapsed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nejdřív označ část textu'), duration: Duration(seconds: 2)),
+        SnackBar(content: Text(tr('Nejdřív označ část textu')), duration: Duration(seconds: 2)),
       );
       return;
     }
@@ -92,11 +93,11 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kCard,
-        title: const Text('Vymazat celý text?'),
-        content: const Text('Text se smaže. Vrátit to půjde jen gestem zpět na klávesnici.'),
+        title: Text(tr('Vymazat celý text?')),
+        content: Text(tr('Text se smaže. Vrátit to půjde jen gestem zpět na klávesnici.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ZRUŠIT')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('VYMAZAT')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('ZRUŠIT'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('VYMAZAT'))),
         ],
       ),
     );
@@ -122,10 +123,10 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
       appBar: AppBar(
         backgroundColor: kBg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('TEXT', style: TextStyle(fontSize: 15, letterSpacing: 3, fontWeight: FontWeight.w800)),
+        title: Text(tr('TEXT'), style: TextStyle(fontSize: 15, letterSpacing: 3, fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
-            tooltip: 'Číst',
+            tooltip: tr('Číst'),
             onPressed: () => Navigator.of(context).pop('play'),
             icon: const Icon(Icons.play_circle_fill_rounded, color: kAmber, size: 30),
           ),
@@ -142,7 +143,7 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
                 controller: _title,
                 maxLength: 60,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-                decoration: fieldDecoration('Název', hint: 'nepovinný'),
+                decoration: fieldDecoration(tr('Název'), hint: tr('nepovinný')),
                 onChanged: (_) => _changed(),
               ),
             ),
@@ -150,9 +151,9 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  Text('$_words slov', style: const TextStyle(fontSize: 12, color: kAmber)),
+                  Text(wordsLabel(_words), style: const TextStyle(fontSize: 12, color: kAmber)),
                   const SizedBox(width: 10),
-                  Text('asi ${formatDuration(dur)} při ${widget.wpm.round()} sl/min',
+                  Text(tr('asi {d} při {w} sl/min', {'d': formatDuration(dur), 'w': widget.wpm.round()}),
                       style: const TextStyle(fontSize: 12, color: Colors.white38)),
                 ],
               ),
@@ -172,9 +173,9 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
                   textAlignVertical: TextAlignVertical.top,
                   style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white, fontFamily: null),
                   decoration: InputDecoration(
-                    hintText: 'Sem napiš nebo vlož text, který budeš číst.\n\n'
+                    hintText: tr('Sem napiš nebo vlož text, který budeš číst.\n\n'
                         '[poznámky piš do hranatých závorek]\n'
-                        '[PAUZA] text zastaví',
+                        '[PAUZA] text zastaví'),
                     hintStyle: const TextStyle(color: Colors.white24),
                     filled: true,
                     fillColor: kCard,
@@ -191,11 +192,13 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  InsertChip(label: 'Vložit ze schránky', accent: true, onTap: _pasteAtCursor),
-                  InsertChip(label: '[PAUZA]', onTap: () => _insert('\n[PAUZA]\n')),
-                  InsertChip(label: '[poznámka]', onTap: () => _insert('[]', cursorBack: 1)),
-                  InsertChip(label: 'Aa velká/malá', onTap: _upperSelection),
-                  InsertChip(label: 'Vymazat vše', onTap: _clearAll),
+                  InsertChip(label: tr('Vložit ze schránky'), accent: true, onTap: _pasteAtCursor),
+                  InsertChip(
+                      label: I18n.isEn ? '[PAUSE]' : '[PAUZA]',
+                      onTap: () => _insert(I18n.isEn ? '\n[PAUSE]\n' : '\n[PAUZA]\n')),
+                  InsertChip(label: tr('[poznámka]'), onTap: () => _insert('[]', cursorBack: 1)),
+                  InsertChip(label: tr('Aa velká/malá'), onTap: _upperSelection),
+                  InsertChip(label: tr('Vymazat vše'), onTap: _clearAll),
                 ],
               ),
             ),

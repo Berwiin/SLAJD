@@ -9,6 +9,7 @@ import 'prompter_models.dart';
 import 'prompter_player.dart';
 import 'prompter_view.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Zalozka PROMPTER: texty a nastaveni cteni.
 class PrompterHome extends StatefulWidget {
@@ -98,7 +99,7 @@ class _PrompterHomeState extends State<PrompterHome> {
     if (!mounted) return;
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ve schránce není žádný text'), duration: Duration(seconds: 2)),
+        SnackBar(content: Text(tr('Ve schránce není žádný text')), duration: Duration(seconds: 2)),
       );
       return;
     }
@@ -106,7 +107,7 @@ class _PrompterHomeState extends State<PrompterHome> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Vložen nový text (${countSpokenWords(text)} slov)'),
+        content: Text(tr('Vložen nový text ({n})', {'n': wordsLabel(countSpokenWords(text))})),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -137,7 +138,7 @@ class _PrompterHomeState extends State<PrompterHome> {
   }
 
   void _duplicate(Script s) {
-    final copy = Script.create(title: s.title.isEmpty ? '' : '${s.title} (kopie)', body: s.body);
+    final copy = Script.create(title: s.title.isEmpty ? '' : tr('{t} (kopie)', {'t': s.title}), body: s.body);
     final i = _scripts.indexWhere((x) => x.id == s.id);
     setState(() => _scripts.insert(i < 0 ? 0 : i + 1, copy));
     PrompterStore.saveScripts(_scripts);
@@ -153,9 +154,9 @@ class _PrompterHomeState extends State<PrompterHome> {
     PrompterStore.saveScripts(_scripts);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Smazáno: ${s.displayTitle}'),
+        content: Text(tr('Smazáno: {t}', {'t': s.displayTitle})),
         action: SnackBarAction(
-          label: 'VRÁTIT',
+          label: tr('VRÁTIT'),
           onPressed: () {
             if (!mounted) return;
             setState(() => _scripts.insert(i.clamp(0, _scripts.length), s));
@@ -193,30 +194,30 @@ class _PrompterHomeState extends State<PrompterHome> {
             children: [
               _preview(),
               Section(
-                title: 'TEXTY',
+                title: tr('TEXTY'),
                 trailing: Text('${_scripts.length}', style: const TextStyle(color: Colors.white38, fontSize: 12)),
                 children: _scriptList(),
               ),
-              Section(title: 'PÍSMO', children: _textControls()),
-              Section(title: 'ČTENÍ', children: _readingControls()),
-              Section(title: 'SKLO A ZRCADLENÍ', children: _mirrorControls()),
-              Section(title: 'OBRAZOVKA', children: _screenControls()),
-              Section(title: 'OVLÁDÁNÍ', children: const [
-                Hint('Klepnutí: pauza a pokračování.\n'
+              Section(title: tr('PÍSMO'), children: _textControls()),
+              Section(title: tr('ČTENÍ'), children: _readingControls()),
+              Section(title: tr('SKLO A ZRCADLENÍ'), children: _mirrorControls()),
+              Section(title: tr('OBRAZOVKA'), children: _screenControls()),
+              Section(title: tr('OVLÁDÁNÍ'), children: [
+                Hint(tr('Klepnutí: pauza a pokračování.\n'
                     'Tažení prstem: ruční posun textu.\n'
                     'Dva prsty: velikost písma.\n'
                     'Bluetooth ovladač nebo klávesnice: mezerník pauza, šipky nahoru a dolů posun, '
-                    'šipky vlevo a vpravo rychlost, R znovu od začátku, Esc konec.'),
+                    'šipky vlevo a vpravo rychlost, R znovu od začátku, Esc konec.')),
               ]),
             ],
           ),
         ),
         BottomBar(children: [
-          SquareButton(icon: Icons.add_rounded, onPressed: () => _newScript(), tooltip: 'Nový text'),
+          SquareButton(icon: Icons.add_rounded, onPressed: () => _newScript(), tooltip: tr('Nový text')),
           const SizedBox(width: 10),
-          SquareButton(icon: Icons.content_paste_rounded, onPressed: _paste, tooltip: 'Vložit ze schránky'),
+          SquareButton(icon: Icons.content_paste_rounded, onPressed: _paste, tooltip: tr('Vložit ze schránky')),
           const SizedBox(width: 10),
-          Expanded(child: PlayButton(onPressed: _selected == null ? null : _play, label: 'ČÍST')),
+          Expanded(child: PlayButton(onPressed: _selected == null ? null : _play, label: tr('ČÍST'))),
         ]),
       ],
     );
@@ -228,7 +229,7 @@ class _PrompterHomeState extends State<PrompterHome> {
     final mq = MediaQuery.of(context).size;
     final long = mq.longestSide, short = mq.shortestSide;
     final screen = _s.landscape ? Size(long, short) : Size(short, long);
-    final text = _selected?.body ?? 'Přidej text tlačítkem + nebo ho vlož ze schránky.';
+    final text = _selected?.body ?? tr('Přidej text tlačítkem + nebo ho vlož ze schránky.');
     final preview = ClipRRect(
       borderRadius: BorderRadius.circular(9),
       child: AspectRatio(
@@ -254,7 +255,7 @@ class _PrompterHomeState extends State<PrompterHome> {
 
   List<Widget> _scriptList() {
     if (_scripts.isEmpty) {
-      return const [Hint('Zatím žádný text. Přidej nový tlačítkem + nebo vlož text ze schránky.')];
+      return [Hint(tr('Zatím žádný text. Přidej nový tlačítkem + nebo vlož text ze schránky.'))];
     }
     return [
       for (final s in _scripts) _scriptTile(s),
@@ -294,13 +295,13 @@ class _PrompterHomeState extends State<PrompterHome> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
                       const SizedBox(height: 2),
-                      Text('$words slov · ${formatDuration(dur)}',
+                      Text('${wordsLabel(words)} · ${formatDuration(dur)}',
                           style: const TextStyle(fontSize: 11, color: Colors.white38)),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Upravit',
+                  tooltip: tr('Upravit'),
                   onPressed: () => _edit(s),
                   icon: const Icon(Icons.edit_outlined, size: 20, color: Colors.white60),
                 ),
@@ -311,9 +312,9 @@ class _PrompterHomeState extends State<PrompterHome> {
                     if (v == 'dup') _duplicate(s);
                     if (v == 'del') _delete(s);
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'dup', child: Text('Duplikovat')),
-                    PopupMenuItem(value: 'del', child: Text('Smazat')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'dup', child: Text(tr('Duplikovat'))),
+                    PopupMenuItem(value: 'del', child: Text(tr('Smazat'))),
                   ],
                 ),
               ],
@@ -335,7 +336,7 @@ class _PrompterHomeState extends State<PrompterHome> {
           for (final id in kPrompterFonts)
             FontTile(
               name: prompterFontName(id),
-              hint: id == 'system' ? 'Nejčitelnější' : fontById(id).hint,
+              hint: id == 'system' ? tr('Nejčitelnější') : tr(fontById(id).hint),
               style: TextStyle(
                 fontFamily: id == 'system' ? kSystemFont : fontById(id).family,
                 fontVariations: id == 'system' ? null : fontById(id).variations,
@@ -348,39 +349,39 @@ class _PrompterHomeState extends State<PrompterHome> {
         ],
       ),
       const SizedBox(height: 12),
-      FieldLabel('Velikost písma', value: _s.fontSize.round().toString()),
+      FieldLabel(tr('Velikost písma'), value: _s.fontSize.round().toString()),
       Slider(
         min: 20,
         max: 140,
         value: _s.fontSize.clamp(20, 140).toDouble(),
         onChanged: (v) => _setS(_s.copyWith(fontSize: v)),
       ),
-      FieldLabel('Řádkování', value: _s.lineHeight.toStringAsFixed(2)),
+      FieldLabel(tr('Řádkování'), value: _s.lineHeight.toStringAsFixed(2)),
       Slider(
         min: 1.0,
         max: 2.0,
         value: _s.lineHeight.clamp(1.0, 2.0).toDouble(),
         onChanged: (v) => _setS(_s.copyWith(lineHeight: v)),
       ),
-      FieldLabel('Okraje', value: '${(_s.margin * 100).round()} %'),
+      FieldLabel(tr('Okraje'), value: '${(_s.margin * 100).round()} %'),
       Slider(
         min: 0,
         max: 0.25,
         value: _s.margin.clamp(0, 0.25).toDouble(),
         onChanged: (v) => _setS(_s.copyWith(margin: v)),
       ),
-      const FieldLabel('Zarovnání'),
+      FieldLabel(tr('Zarovnání')),
       Pills<bool>(
         values: const [false, true],
         selected: _s.center,
-        label: (c) => c ? 'Na střed' : 'Vlevo',
+        label: (c) => c ? tr('Na střed') : tr('Vlevo'),
         onChanged: (c) => _setS(_s.copyWith(center: c)),
       ),
       const SizedBox(height: 8),
-      SwitchRow(title: 'Tučné', value: _s.bold, onChanged: (v) => _setS(_s.copyWith(bold: v))),
-      SwitchRow(title: 'Velká písmena', value: _s.upper, onChanged: (v) => _setS(_s.copyWith(upper: v))),
+      SwitchRow(title: tr('Tučné'), value: _s.bold, onChanged: (v) => _setS(_s.copyWith(bold: v))),
+      SwitchRow(title: tr('Velká písmena'), value: _s.upper, onChanged: (v) => _setS(_s.copyWith(upper: v))),
       const SizedBox(height: 8),
-      FieldLabel('Barvy', value: _s.colors.name),
+      FieldLabel(tr('Barvy'), value: tr(_s.colors.name)),
       SizedBox(
         height: 54,
         child: ListView(
@@ -418,7 +419,7 @@ class _PrompterHomeState extends State<PrompterHome> {
     final sel = _selected;
     final dur = sel == null ? 0.0 : sel.words / _s.wpm * 60;
     return [
-      FieldLabel('Rychlost', value: '${_s.wpm.round()} slov/min'),
+      FieldLabel(tr('Rychlost'), value: tr('{n} slov/min', {'n': _s.wpm.round()})),
       Slider(
         min: 60,
         max: 260,
@@ -427,45 +428,46 @@ class _PrompterHomeState extends State<PrompterHome> {
         onChanged: (v) => _setS(_s.copyWith(wpm: v)),
       ),
       Hint(sel == null
-          ? 'Běžná řeč je kolem 130 až 160 slov za minutu.'
-          : 'Vybraný text potrvá asi ${formatDuration(dur)}. Běžná řeč je kolem 130 až 160 slov za minutu.'),
-      const FieldLabel('Odpočet před startem'),
+          ? tr('Běžná řeč je kolem 130 až 160 slov za minutu.')
+          : tr('Vybraný text potrvá asi {d}. Běžná řeč je kolem 130 až 160 slov za minutu.',
+              {'d': formatDuration(dur)})),
+      FieldLabel(tr('Odpočet před startem')),
       Pills<int>(
         values: const [0, 3, 5, 10],
         selected: _s.countdown,
-        label: (c) => c == 0 ? 'Bez' : '$c s',
+        label: (c) => c == 0 ? tr('Bez') : '$c s',
         onChanged: (c) => _setS(_s.copyWith(countdown: c)),
       ),
       const SizedBox(height: 8),
       SwitchRow(
-          title: 'Čtecí linie a šipka',
-          sub: 'Ukazuje řádek, který právě čteš',
+          title: tr('Čtecí linie a šipka'),
+          sub: tr('Ukazuje řádek, který právě čteš'),
           value: _s.marker,
           onChanged: (v) => _setS(_s.copyWith(marker: v))),
-      FieldLabel('Poloha čtecí linie', value: '${(_s.markerPos * 100).round()} % shora'),
+      FieldLabel(tr('Poloha čtecí linie'), value: tr('{n} % shora', {'n': (_s.markerPos * 100).round()})),
       Slider(
         min: 0.1,
         max: 0.7,
         value: _s.markerPos.clamp(0.1, 0.7).toDouble(),
         onChanged: (v) => _setS(_s.copyWith(markerPos: v)),
       ),
-      const Hint('Čím blíž k horní hraně, tím blíž je pohled ke kameře.'),
+      Hint(tr('Čím blíž k horní hraně, tím blíž je pohled ke kameře.')),
       SwitchRow(
-          title: 'Ztmavit okolí',
-          sub: 'Řádky mimo čtecí linii jsou tlumené',
+          title: tr('Ztmavit okolí'),
+          sub: tr('Řádky mimo čtecí linii jsou tlumené'),
           value: _s.fade,
           onChanged: (v) => _setS(_s.copyWith(fade: v))),
       SwitchRow(
-          title: 'Zastavit na [PAUZA]',
-          sub: 'Text se sám zastaví na značce',
+          title: tr('Zastavit na [PAUZA]'),
+          sub: tr('Text se sám zastaví na značce'),
           value: _s.autoPause,
           onChanged: (v) => _setS(_s.copyWith(autoPause: v))),
       SwitchRow(
-          title: 'Čas a průběh',
-          sub: 'Uplynulý a zbývající čas dole',
+          title: tr('Čas a průběh'),
+          sub: tr('Uplynulý a zbývající čas dole'),
           value: _s.showTime,
           onChanged: (v) => _setS(_s.copyWith(showTime: v))),
-      SwitchRow(title: 'Opakovat dokola', value: _s.loop, onChanged: (v) => _setS(_s.copyWith(loop: v))),
+      SwitchRow(title: tr('Opakovat dokola'), value: _s.loop, onChanged: (v) => _setS(_s.copyWith(loop: v))),
     ];
   }
 
@@ -473,18 +475,18 @@ class _PrompterHomeState extends State<PrompterHome> {
 
   List<Widget> _mirrorControls() {
     return [
-      const Hint('U profesionálního teleprompteru leží telefon displejem nahoru pod šikmým sklem. '
+      Hint(tr('U profesionálního teleprompteru leží telefon displejem nahoru pod šikmým sklem. '
           'Sklo text odráží a zrcadlově ho otočí, proto se musí zobrazit obráceně, aby se v odrazu četl správně. '
-          'Černé pozadí se ve skle neodráží, takže kamera vidí skrz a ty vidíš jen písmena.'),
-      const FieldLabel('Zrcadlení'),
+          'Černé pozadí se ve skle neodráží, takže kamera vidí skrz a ty vidíš jen písmena.')),
+      FieldLabel(tr('Zrcadlení')),
       Pills<int>(
         values: const [0, 1, 2, 3],
         selected: _s.mirror,
-        label: (m) => kMirrorNames[m],
+        label: (m) => tr(kMirrorNames[m]),
         onChanged: (m) => _setS(_s.copyWith(mirror: m)),
       ),
-      const Hint('Běžné sklo potřebuje Vodorovně. Když je text v odrazu vzhůru nohama, zvol Svisle. '
-          'Otočit jen obrátí obraz o 180 stupňů bez zrcadlení, hodí se pro čtení přímo z displeje.'),
+      Hint(tr('Běžné sklo potřebuje Vodorovně. Když je text v odrazu vzhůru nohama, zvol Svisle. '
+          'Otočit jen obrátí obraz o 180 stupňů bez zrcadlení, hodí se pro čtení přímo z displeje.')),
       const SizedBox(height: 4),
       SizedBox(
         width: double.infinity,
@@ -493,8 +495,8 @@ class _PrompterHomeState extends State<PrompterHome> {
             HapticFeedback.mediumImpact();
             _setS(_s.glassPreset());
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Nastaveno pro sklo: zrcadlení, černé pozadí, linie a maximální jas'),
+              SnackBar(
+                content: Text(tr('Nastaveno pro sklo: zrcadlení, černé pozadí, linie a maximální jas')),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -506,7 +508,7 @@ class _PrompterHomeState extends State<PrompterHome> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           icon: const Icon(Icons.flip_rounded),
-          label: const Text('NASTAVIT PRO SKLO', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+          label: Text(tr('NASTAVIT PRO SKLO'), style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         ),
       ),
     ];
@@ -514,17 +516,17 @@ class _PrompterHomeState extends State<PrompterHome> {
 
   List<Widget> _screenControls() {
     return [
-      const FieldLabel('Orientace'),
+      FieldLabel(tr('Orientace')),
       Pills<bool>(
         values: const [true, false],
         selected: _s.landscape,
-        label: (l) => l ? 'Na šířku' : 'Na výšku',
+        label: (l) => l ? tr('Na šířku') : tr('Na výšku'),
         onChanged: (l) => _setS(_s.copyWith(landscape: l)),
       ),
       const SizedBox(height: 8),
       SwitchRow(
-          title: 'Maximální jas',
-          sub: 'Ve skle je pak text lépe vidět',
+          title: tr('Maximální jas'),
+          sub: tr('Ve skle je pak text lépe vidět'),
           value: _s.maxBrightness,
           onChanged: (v) => _setS(_s.copyWith(maxBrightness: v))),
     ];

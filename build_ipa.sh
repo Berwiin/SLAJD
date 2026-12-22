@@ -19,6 +19,14 @@ perl -pi -e '
   }
 ' "$PBX"
 
+# Jazyky aplikace: iOS pak nabidne i vyber jazyka v Nastaveni.
+PLIST=ios/Runner/Info.plist
+PB=/usr/libexec/PlistBuddy
+$PB -c "Delete :CFBundleLocalizations" "$PLIST" >/dev/null 2>&1 || true
+$PB -c "Add :CFBundleLocalizations array" "$PLIST"
+$PB -c "Add :CFBundleLocalizations:0 string en" "$PLIST"
+$PB -c "Add :CFBundleLocalizations:1 string cs" "$PLIST"
+
 flutter pub get
 flutter build ios --release --no-codesign --split-debug-info=build/debug-info
 
