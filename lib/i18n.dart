@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Jazyk aplikace. Automaticky = podle jazyka iPhonu (cestina a slovenstina
+/// Jazyk aplikace. Automaticky = podle jazyka systemu (cestina a slovenstina
 /// dostanou cestinu, vsechno ostatni anglictinu).
 enum AppLang { auto, cs, en }
 
@@ -68,7 +68,7 @@ const Map<String, String> _en = {
   'NÁHLED': 'PREVIEW',
   'Jazyk': 'Language',
   'Automaticky': 'Automatic',
-  'Podle jazyka iPhonu': 'Follows the iPhone language',
+  'Podle jazyka systému': 'Follows the system language',
 
   // Panel
   'PÍSMO': 'FONT',

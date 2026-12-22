@@ -51,6 +51,9 @@ class _PrompterHomeState extends State<PrompterHome> {
     super.dispose();
   }
 
+  /// Na pocitaci se cte vzdy na cely monitor na sirku.
+  bool get _landscape => isDesktop || _s.landscape;
+
   Script? get _selected {
     for (final s in _scripts) {
       if (s.id == _selectedId) return s;
@@ -201,7 +204,7 @@ class _PrompterHomeState extends State<PrompterHome> {
               Section(title: tr('PÍSMO'), children: _textControls()),
               Section(title: tr('ČTENÍ'), children: _readingControls()),
               Section(title: tr('SKLO A ZRCADLENÍ'), children: _mirrorControls()),
-              Section(title: tr('OBRAZOVKA'), children: _screenControls()),
+              if (!isDesktop) Section(title: tr('OBRAZOVKA'), children: _screenControls()),
               Section(title: tr('OVLÁDÁNÍ'), children: [
                 Hint(tr('Klepnutí: pauza a pokračování.\n'
                     'Tažení prstem: ruční posun textu.\n'
@@ -226,9 +229,9 @@ class _PrompterHomeState extends State<PrompterHome> {
   // ------------------------------------------------------------------ nahled
 
   Widget _preview() {
-    final mq = MediaQuery.of(context).size;
+    final mq = playScreenSize(context);
     final long = mq.longestSide, short = mq.shortestSide;
-    final screen = _s.landscape ? Size(long, short) : Size(short, long);
+    final screen = _landscape ? Size(long, short) : Size(short, long);
     final text = _selected?.body ?? tr('Přidej text tlačítkem + nebo ho vlož ze schránky.');
     final preview = ClipRRect(
       borderRadius: BorderRadius.circular(9),
@@ -246,7 +249,7 @@ class _PrompterHomeState extends State<PrompterHome> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFF2E323A)),
         ),
-        child: _s.landscape ? preview : Center(child: SizedBox(height: 300, child: preview)),
+        child: _landscape ? preview : Center(child: SizedBox(height: 300, child: preview)),
       ),
     );
   }

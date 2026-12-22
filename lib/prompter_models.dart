@@ -2,6 +2,7 @@ import 'dart:convert';
 // ignore: unnecessary_import
 import 'dart:ui' show FontVariation;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -109,8 +110,12 @@ const List<String> kPrompterFonts = [
   'vt323',
 ];
 
-/// Jmeno, pod kterym Flutter na iPhonu najde systemove pismo SF Pro.
-const String kSystemFont = 'CupertinoSystemDisplay';
+/// Systemove pismo: SF Pro na iPhonu a Macu, Segoe UI na Windows, Roboto na Androidu.
+String get kSystemFont => switch (defaultTargetPlatform) {
+      TargetPlatform.windows => 'Segoe UI',
+      TargetPlatform.android => 'Roboto',
+      _ => 'CupertinoSystemDisplay',
+    };
 
 String prompterFontName(String id) => id == 'system' ? tr('Systémové') : fontById(id).name;
 

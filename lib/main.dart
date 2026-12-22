@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -29,6 +31,8 @@ class SlajdApp extends StatelessWidget {
     return MaterialApp(
       title: 'SLAJD',
       debugShowCheckedModeBanner: false,
+      // Na pocitaci jde vodorovne seznamy tahnout i mysi.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: scheme,

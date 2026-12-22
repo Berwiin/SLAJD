@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'i18n.dart';
 import 'models.dart';
+import 'ui.dart';
 
 /// Ulozeni aktualniho nastaveni a seznamu ulozenych textu.
 class Store {
@@ -82,6 +83,14 @@ class Store {
 
 /// Jas a zhasinani displeje (Swift kod v AppDelegate).
 class NativeScreen {
+  /// Cela obrazovka na pocitaci (na telefonu ji resi SystemChrome).
+  static Future<void> fullscreen(bool on) async {
+    if (!isDesktop) return;
+    try {
+      await _ch.invokeMethod('fullscreen', on);
+    } catch (_) {}
+  }
+
   static const _ch = MethodChannel('slajd/screen');
 
   static Future<void> keepAwake(bool on) async {

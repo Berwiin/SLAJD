@@ -2,13 +2,18 @@
 
 [English below](#english)
 
-Jezdící text přes celou obrazovku iPhonu jako LED panel v tramvaji, a k tomu teleprompter.
+Jezdící text přes celou obrazovku jako LED panel v tramvaji, a k tomu teleprompter.
 
 ## Instalace
 
-Hotová `SLAJD.ipa` je v Releases, nainstaluješ ji přes SideStore nebo FlareStore.
+Všechno je v Releases:
 
-Aplikace je česky i anglicky. Jazyk se řídí iPhonem, nebo ho přepneš ikonou zeměkoule nahoře.
+* `SLAJD.dmg`: Mac, přetáhni do Aplikací. První spuštění povol v Nastavení systému > Soukromí a zabezpečení > Přesto otevřít
+* `SLAJD-Setup.exe`: Windows 10 a 11. Když se ozve SmartScreen: Více informací > Přesto spustit
+* `SLAJD.apk`: Android
+* `SLAJD.ipa`: iPhone, přes SideStore nebo FlareStore
+
+Aplikace je česky i anglicky. Jazyk se řídí systémem, nebo ho přepneš ikonou zeměkoule nahoře.
 
 ## Sestavení
 
@@ -19,6 +24,8 @@ cd ~/Desktop/slajd && bash build_ipa.sh
 ```
 
 Při prvním spuštění se samo zavolá `setup.sh` (vytvoří složku ios, nastaví Info.plist, ikonu a stáhne balíčky). IPA pak najdeš v `build/ipa/SLAJD.ipa` a nainstaluješ přes SideStore nebo FlareStore.
+
+Ostatní systémy: `bash ci/macos.sh`, `bash ci/android.sh`, `bash ci/windows.sh`, výsledek je ve složce `dist`.
 
 ## PANEL
 
@@ -57,9 +64,9 @@ Písma jsou z Google Fonts pod licencí SIL Open Font License (assets/fonts/OFL.
 
 ## English
 
-Full screen scrolling text for iPhone that looks like a tram LED panel, plus a teleprompter.
+Full screen scrolling text that looks like a tram LED panel, plus a teleprompter.
 
-**Install:** get `SLAJD.ipa` from Releases and install it with SideStore or FlareStore. **Build:** run `bash build_ipa.sh` on a Mac with Flutter and Xcode. The app follows the iPhone language (Czech or English), or tap the globe icon to switch.
+**Install:** everything is in Releases. `SLAJD.dmg` for Mac (allow the first launch in System Settings > Privacy & Security > Open Anyway), `SLAJD-Setup.exe` for Windows, `SLAJD.apk` for Android, `SLAJD.ipa` for iPhone with SideStore or FlareStore. **Build:** `build_ipa.sh` for iPhone, scripts in `ci/` for the rest. The app follows the system language (Czech or English), or tap the globe icon to switch.
 
 * **PANEL:** round or square LED, flip dots or smooth text, pixel and technical fonts, several messages (one per line) that scroll or rotate, live `{time}`, `{time:s}`, `{date}` and `{day}`, a fixed route number, colours, inversion, worn panel look, blinking, mirroring
 * **PROMPTER:** script list and editor, speed in words per minute, `[notes]` in another colour, `[PAUSE]` stops the text, reading line, countdown, Bluetooth remote or keyboard

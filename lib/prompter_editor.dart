@@ -133,7 +133,8 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
           const SizedBox(width: 6),
         ],
       ),
-      body: SafeArea(
+      body: ContentWidth(
+          child: SafeArea(
         top: false,
         child: Column(
           children: [
@@ -204,7 +205,7 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -101,8 +101,8 @@ class _PanelHomeState extends State<PanelHome> {
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    final ratio = mq.size.longestSide / mq.size.shortestSide;
+    final screen = playScreenSize(context);
+    final ratio = screen.longestSide / screen.shortestSide;
     return Column(
       children: [
         Expanded(
@@ -488,11 +488,12 @@ class _PanelHomeState extends State<PanelHome> {
 
   List<Widget> _screenControls() {
     return [
-      SwitchRow(
-          title: tr('Maximální jas'),
-          sub: tr('Při přehrávání, pak se jas vrátí'),
-          value: _cfg.maxBrightness,
-          onChanged: (v) => _set(_cfg.copyWith(maxBrightness: v))),
+      if (!isDesktop)
+        SwitchRow(
+            title: tr('Maximální jas'),
+            sub: tr('Při přehrávání, pak se jas vrátí'),
+            value: _cfg.maxBrightness,
+            onChanged: (v) => _set(_cfg.copyWith(maxBrightness: v))),
       SwitchRow(
           title: tr('Zrcadlit'),
           sub: tr('Pro čtení v odrazu, třeba ve skle'),

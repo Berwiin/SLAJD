@@ -34,6 +34,7 @@ class _PlayerPageState extends State<PlayerPage> {
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     NativeScreen.keepAwake(true);
+    NativeScreen.fullscreen(true);
     if (_cfg.maxBrightness) NativeScreen.maxBrightness(true);
   }
 
@@ -41,6 +42,7 @@ class _PlayerPageState extends State<PlayerPage> {
   void dispose() {
     _hide?.cancel();
     NativeScreen.keepAwake(false);
+    NativeScreen.fullscreen(false);
     NativeScreen.maxBrightness(false);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -75,29 +77,33 @@ class _PlayerPageState extends State<PlayerPage> {
         body: Focus(
           autofocus: true,
           onKeyEvent: _onKey,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _ui ? setState(() => _ui = false) : _showUi(),
-            onDoubleTap: () {
-              HapticFeedback.lightImpact();
-              setState(() => _paused = !_paused);
-            },
-            onVerticalDragEnd: (d) {
-              if ((d.primaryVelocity ?? 0) > 400) _close();
-            },
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                SignPanel(config: _cfg, paused: _paused),
-                IgnorePointer(
-                  ignoring: !_ui,
-                  child: AnimatedOpacity(
-                    opacity: _ui ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: _controls(),
+          child: MouseRegion(
+            // Kurzor mysi pri prehravani nerusi.
+            cursor: _ui ? MouseCursor.defer : SystemMouseCursors.none,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _ui ? setState(() => _ui = false) : _showUi(),
+              onDoubleTap: () {
+                HapticFeedback.lightImpact();
+                setState(() => _paused = !_paused);
+              },
+              onVerticalDragEnd: (d) {
+                if ((d.primaryVelocity ?? 0) > 400) _close();
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SignPanel(config: _cfg, paused: _paused),
+                  IgnorePointer(
+                    ignoring: !_ui,
+                    child: AnimatedOpacity(
+                      opacity: _ui ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: _controls(),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

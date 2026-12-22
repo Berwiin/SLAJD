@@ -47,25 +47,26 @@ class _SavedPageState extends State<SavedPage> {
         surfaceTintColor: Colors.transparent,
         title: Text(tr('ULOŽENÉ'), style: TextStyle(fontSize: 15, letterSpacing: 3, fontWeight: FontWeight.w800)),
       ),
-      body: items == null
-          ? const SizedBox()
-          : items.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Text(
-                      tr('Zatím nic. Ulož si text tlačítkem se záložkou vedle SPUSTIT.'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white38, height: 1.5),
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _tile(items[i], i),
-                ),
+      body: ContentWidth(
+          child: items == null
+              ? const SizedBox()
+              : items.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          tr('Zatím nic. Ulož si text tlačítkem se záložkou vedle SPUSTIT.'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white38, height: 1.5),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (_, i) => _tile(items[i], i),
+                    )),
     );
   }
 

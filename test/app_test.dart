@@ -25,7 +25,10 @@ Future<void> loadFonts() async {
   final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
   for (final f in manifest) {
     final family = f['family'] as String;
-    final names = [family, if (family == 'Rajdhani') 'CupertinoSystemDisplay'];
+    final names = [
+      family,
+      if (family == 'Rajdhani') ...['CupertinoSystemDisplay', 'Roboto', 'Segoe UI']
+    ];
     for (final n in names) {
       final loader = FontLoader(n);
       for (final a in f['fonts'] as List<dynamic>) {
@@ -68,7 +71,8 @@ void main() {
   testWidgets('kazde pismo se prevede na body a vejde se', (t) async {
     await t.runAsync(() async {
       for (final f in kFonts) {
-        final r = await rasterizeSign(messages: const ['Příliš ŽLUŤOUČKÝ'], prefix: '22', font: f, rows: 24, spacing: 0);
+        final r =
+            await rasterizeSign(messages: const ['Příliš ŽLUŤOUČKÝ'], prefix: '22', font: f, rows: 24, spacing: 0);
         expect(r.messages.single.width, greaterThan(20), reason: f.id);
         expect(r.messages.single.data.any((v) => v == 1), isTrue, reason: f.id);
       }
@@ -124,18 +128,21 @@ void main() {
       for (var i = 0; i < seeds.length; i++) {
         await show(PlayerPage(config: seeds[i]), 'led_$i', 60);
       }
-      await show(PlayerPage(config: seeds[0].copyWith(invert: true, worn: true, style: PanelStyle.ledSquare)), 'led_inv', 60);
+      await show(
+          PlayerPage(config: seeds[0].copyWith(invert: true, worn: true, style: PanelStyle.ledSquare)), 'led_inv', 60);
       await show(PlayerPage(config: seeds[0].copyWith(color: kRainbow, toLeft: false)), 'led_duha', 60);
       final demo = Script.create(title: 'x', body: lang == AppLang.cs ? kDemoScript : kDemoScriptEn);
       const s = PrompterSettings(countdown: 0);
       await show(PrompterPlayerPage(script: demo, settings: s), 'cteni');
       await t.tapAt(const Offset(466, 200));
       await settle(t, 15);
-      expect(find.text(lang == AppLang.cs ? 'PAUZA  ·  klepni pro pokračování' : 'PAUSED  ·  tap to continue'), findsOneWidget);
+      expect(find.text(lang == AppLang.cs ? 'PAUZA  ·  klepni pro pokračování' : 'PAUSED  ·  tap to continue'),
+          findsOneWidget);
       await shot(t, '${l}_cteni_pauza');
       await show(PrompterPlayerPage(script: demo, settings: s.glassPreset()), 'cteni_sklo');
       // Rychle docteni: zastavi se na znacce, pak na konci.
-      await show(PrompterPlayerPage(script: Script.create(body: 'a b c\n[PAUSE]\nd'), settings: s.copyWith(wpm: 320)), 'pauza', 80);
+      await show(PrompterPlayerPage(script: Script.create(body: 'a b c\n[PAUSE]\nd'), settings: s.copyWith(wpm: 320)),
+          'pauza', 80);
       size(t, 430, 932);
       await show(const SavedPage(), 'ulozene');
       await show(ScriptEditorPage(script: demo, wpm: 140, onChanged: (_) {}), 'editor', 10);

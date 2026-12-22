@@ -1,6 +1,31 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'i18n.dart';
+
+/// Mac a Windows: okno misto telefonu, cela obrazovka se zapina az pri prehravani.
+bool get isDesktop => defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows;
+
+/// Velikost obrazovky, na ktere se bude prehravat (na pocitaci cely monitor, ne okno).
+Size playScreenSize(BuildContext context) {
+  if (isDesktop) {
+    final d = View.of(context).display;
+    final s = d.size / d.devicePixelRatio;
+    if (s.width > 0 && s.height > 0 && s.isFinite) return s;
+  }
+  return MediaQuery.of(context).size;
+}
+
+/// V sirokem okne drzi obsah uprostred v rozumne sirce.
+class ContentWidth extends StatelessWidget {
+  final Widget child;
+  const ContentWidth({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: child),
+      );
+}
 
 const Color kAmber = Color(0xFFFFA21F);
 const Color kBg = Color(0xFF07080A);

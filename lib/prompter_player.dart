@@ -45,6 +45,7 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
         : [DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     NativeScreen.keepAwake(true);
+    NativeScreen.fullscreen(true);
     if (_s.maxBrightness) NativeScreen.maxBrightness(true);
     _startFromTop();
     _ticker = createTicker(_onTick)..start();
@@ -58,6 +59,7 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
     _clock.dispose();
     _focus.dispose();
     NativeScreen.keepAwake(false);
+    NativeScreen.fullscreen(false);
     NativeScreen.maxBrightness(false);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -257,58 +259,62 @@ class _PrompterPlayerPageState extends State<PrompterPlayerPage> with SingleTick
           focusNode: _focus,
           autofocus: true,
           onKeyEvent: _onKey,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggle,
-            onScaleStart: _onScaleStart,
-            onScaleUpdate: _onScaleUpdate,
-            onScaleEnd: (_) => _persist(),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                LayoutBuilder(builder: (context, c) {
-                  final size = c.biggest;
-                  final lay = _cache.get(widget.script.body, _s, size);
-                  if (!identical(lay, _layout)) {
-                    final keep = _keepFraction;
-                    if (keep != null) {
-                      _clock.offset = keep * lay.endY;
-                      _keepFraction = null;
-                    } else if (_layout != null && _layout!.endY > 0) {
-                      // Napr. otoceni displeje: drzime stejne misto v textu.
-                      _clock.offset = _clock.offset / _layout!.endY * lay.endY;
+          child: MouseRegion(
+            // Kurzor mysi pri prehravani nerusi.
+            cursor: _ui ? MouseCursor.defer : SystemMouseCursors.none,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggle,
+              onScaleStart: _onScaleStart,
+              onScaleUpdate: _onScaleUpdate,
+              onScaleEnd: (_) => _persist(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  LayoutBuilder(builder: (context, c) {
+                    final size = c.biggest;
+                    final lay = _cache.get(widget.script.body, _s, size);
+                    if (!identical(lay, _layout)) {
+                      final keep = _keepFraction;
+                      if (keep != null) {
+                        _clock.offset = keep * lay.endY;
+                        _keepFraction = null;
+                      } else if (_layout != null && _layout!.endY > 0) {
+                        // Napr. otoceni displeje: drzime stejne misto v textu.
+                        _clock.offset = _clock.offset / _layout!.endY * lay.endY;
+                      }
+                      _layout = lay;
                     }
-                    _layout = lay;
-                  }
-                  return CustomPaint(
-                    size: size,
-                    painter: PrompterPainter(layout: lay, settings: _s, clock: _clock),
-                  );
-                }),
-                IgnorePointer(
-                  ignoring: !_ui,
-                  child: AnimatedOpacity(
-                    opacity: _ui ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: _controls(),
-                  ),
-                ),
-                if (_toastText != null)
+                    return CustomPaint(
+                      size: size,
+                      painter: PrompterPainter(layout: lay, settings: _s, clock: _clock),
+                    );
+                  }),
                   IgnorePointer(
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: kAmber.withValues(alpha: 0.6)),
-                        ),
-                        child: Text(_toastText!,
-                            style: const TextStyle(color: kAmber, fontSize: 16, fontWeight: FontWeight.w700)),
-                      ),
+                    ignoring: !_ui,
+                    child: AnimatedOpacity(
+                      opacity: _ui ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: _controls(),
                     ),
                   ),
-              ],
+                  if (_toastText != null)
+                    IgnorePointer(
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: kAmber.withValues(alpha: 0.6)),
+                          ),
+                          child: Text(_toastText!,
+                              style: const TextStyle(color: kAmber, fontSize: 16, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

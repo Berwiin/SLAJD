@@ -3,3 +3,4 @@ build/
 ios/Pods/
 .flutter-plugins
 .flutter-plugins-dependencies
+/dist/

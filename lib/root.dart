@@ -44,7 +44,8 @@ class _RootPageState extends State<RootPage> {
         resizeToAvoidBottomInset: true,
         body: SafeArea(
           bottom: false,
-          child: Column(
+          child: ContentWidth(
+              child: Column(
             children: [
               _header(),
               Expanded(
@@ -58,7 +59,7 @@ class _RootPageState extends State<RootPage> {
                 ),
               ),
             ],
-          ),
+          )),
         ),
       ),
     );
@@ -86,7 +87,7 @@ class _RootPageState extends State<RootPage> {
             children: [
               const SizedBox(height: 16),
               Text(tr('Jazyk'), style: const TextStyle(color: kAmber, fontSize: 13, letterSpacing: 1.5)),
-              row(AppLang.auto, tr('Automaticky'), tr('Podle jazyka iPhonu')),
+              row(AppLang.auto, tr('Automaticky'), tr('Podle jazyka systému')),
               row(AppLang.cs, 'Čeština'),
               row(AppLang.en, 'English'),
             ],

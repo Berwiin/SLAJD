@@ -1,6 +1,6 @@
 name: Release SLAJD
 
-# Tag v* (napriklad v1.2.0) nebo rucni spusteni sestavi IPA a da ji do Releases.
+# Tag v* nebo rucni spusteni sestavi iPhone, Mac, Android a Windows a da je do Releases.
 on:
   push:
     tags: ['v*']
@@ -19,7 +19,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
 
-  release:
+  ios:
     needs: test
     runs-on: macos-latest
     steps:
@@ -27,19 +27,88 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
       - run: bash build_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: build/ipa/SLAJD.ipa, if-no-files-found: error }
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/macos.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: dist/SLAJD.dmg, if-no-files-found: error }
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: zulu, java-version: '21' }
+      # Maven Central obcas vraci 429: zrcadlo od Googlu jako prvni zdroj
+      - name: Zrcadlo Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s ->
+            s.pluginManagement.repositories { maven { url mirror }; gradlePluginPortal() }
+            s.dependencyResolutionManagement.repositories { maven { url mirror } }
+          }
+          allprojects {
+            buildscript { repositories { maven { url mirror } } }
+          }
+          EOF
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/android.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: dist/SLAJD.apk, if-no-files-found: error }
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/windows.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/SLAJD-Setup.exe, if-no-files-found: error }
+
+  release:
+    needs: [ios, macos, android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - id: ver
         run: |
           echo "tag=v$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: SLAJD ${{ steps.ver.outputs.tag }}
-          files: build/ipa/SLAJD.ipa
+          files: dist/*
           fail_on_unmatched_files: true
           body: |
-            **Česky:** Jezdící text jako LED panel v tramvaji a teleprompter se zrcadlením pro sklo. Aplikace je nově i v angličtině. Jazyk se řídí iPhonem, nebo ho přepneš ikonou zeměkoule nahoře.
+            **Česky:** Jezdící text jako LED panel v tramvaji a teleprompter se zrcadlením pro sklo. Nově i pro Mac, Windows a Android. Česky a anglicky.
 
-            **English:** Scrolling text like a tram LED panel, plus a teleprompter with mirroring for glass. The app is now in English too. It follows the iPhone language, or tap the globe icon at the top to switch.
+            **English:** Scrolling text like a tram LED panel, plus a teleprompter with mirroring for glass. Now also for Mac, Windows and Android. In Czech and English.
 
-            SLAJD.ipa: iPhone, iOS 15+. Nepodepsaná, instalace přes SideStore nebo FlareStore / unsigned, install with SideStore or FlareStore.
+            | Soubor / File | Systém / System |
+            | :-- | :-- |
+            | SLAJD.dmg | Mac (Apple, Intel): přetáhni do Aplikací / drag to Applications |
+            | SLAJD-Setup.exe | Windows 10, 11 (64 bit) |
+            | SLAJD.apk | Android |
+            | SLAJD.ipa | iPhone, iOS 15+ (SideStore, FlareStore) |
+
+            Aplikace nejsou podepsané placeným certifikátem. Mac: při prvním spuštění povol v Nastavení systému > Soukromí a zabezpečení > Přesto otevřít. Windows: Více informací > Přesto spustit.
+
+            The apps are not signed with a paid certificate. Mac: allow the first launch in System Settings > Privacy & Security > Open Anyway. Windows: More info > Run anyway.
