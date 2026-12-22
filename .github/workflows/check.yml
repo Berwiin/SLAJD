@@ -2,112 +2,6 @@ name: check
 permissions:
   contents: write
 jobs:
-  macos:
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: subosito/flutter-action@v2
-      with:
-        channel: stable
-        cache: true
-    - shell: bash
-      run: 'mkdir -p out; set -o pipefail; bash ci/macos.sh 2>&1 | tee out/macos_build.txt
-
-        '
-    - run: 'set +e +o pipefail; hdiutil attach dist/SLAJD.dmg; open /Volumes/SLAJD || true; sleep 6; screencapture -x out/mac_dmg.png; ls -la /Volumes/SLAJD > out/mac.txt
-
-        cp -R /Volumes/SLAJD/SLAJD.app /Applications/; osascript -e ''tell app "Finder" to close windows'' || true
-
-        lipo -archs /Applications/SLAJD.app/Contents/MacOS/SLAJD >> out/mac.txt; open /Applications/SLAJD.app; sleep 10; screencapture -x out/mac_1.png
-
-        osascript -e ''tell app "System Events" to tell process "SLAJD" to get {position, size} of window 1'' >> out/mac.txt 2>&1
-
-        osascript -e ''tell app "System Events" to key code 36 using command down''; sleep 7; screencapture -x out/mac_2.png
-
-        osascript -e ''tell app "System Events" to key code 53''; sleep 5; osascript -e ''tell app "System Events" to keystroke "2" using command down''; sleep 3; screencapture -x out/mac_3.png
-
-        osascript -e ''tell app "System Events" to key code 36 using command down''; sleep 9; screencapture -x out/mac_4.png
-
-        osascript -e ''tell app "System Events" to key code 53''; sleep 5; screencapture -x out/mac_5.png
-
-        pgrep -l SLAJD >> out/mac.txt || echo SPADLO >> out/mac.txt
-
-        '
-    - if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: shots-mac
-        path: out
-    - if: always()
-      shell: bash
-      run: cp -r out /tmp/out_macos; git config user.name ci; git config user.email ci@x; git checkout --orphan r-macos; git rm -rfq --cached . ; git add -f out; git commit -qm r; git push -f origin r-macos
-  android:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/setup-java@v4
-      with:
-        distribution: zulu
-        java-version: '21'
-    - name: Zrcadlo Maven Central
-      run: "mkdir -p ~/.gradle/init.d\ncat > ~/.gradle/init.d/mirror.gradle <<'EOF'\ndef mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'\nbeforeSettings { s ->\n  s.pluginManagement.repositories { maven { url mirror }; gradlePluginPortal() }\n  s.dependencyResolutionManagement.repositories { maven { url mirror } }\n}\nallprojects {\n  buildscript { repositories { maven { url mirror } } }\n}\nEOF\n"
-    - uses: actions/checkout@v4
-    - uses: subosito/flutter-action@v2
-      with:
-        channel: stable
-        cache: true
-    - shell: bash
-      run: 'mkdir -p out; set -o pipefail; bash ci/android.sh 2>&1 | tee out/android_build.txt
-
-        '
-    - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift && df -h /
-    - run: 'echo ''KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-
-        sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-
-        cat > a.sh <<''X''
-
-        shot() { adb exec-out screencap -p > out/$1.png; echo "$1 $(adb shell date +%T) pid=$(adb shell pidof cz.m.slajd) $(adb shell dumpsys activity activities | grep -m1 -i ResumedActivity)" >> out/and.txt; }
-
-        adb shell settings put global hide_error_dialogs 1; sleep 100
-
-        adb install dist/SLAJD.apk; sleep 20
-
-        adb shell am start -W -n cz.m.slajd/.MainActivity; sleep 25; shot and_1
-
-        S=$(adb shell wm size | grep -oE ''[0-9]+x[0-9]+'' | tail -1); W=${S%x*}; H=${S#*x}
-
-        adb shell input tap $((W*65/100)) $((H*89/100)); sleep 12; shot and_2
-
-        adb shell input keyevent 4; for i in 3 4 5 6; do sleep 5; shot and_$i; done
-
-        adb shell input tap $((W*65/100)) $((H*89/100)); sleep 12; shot and_7
-
-        adb shell input keyevent 4; sleep 12; shot and_8
-
-        adb shell input keyevent 3; sleep 5; adb shell input swipe $((W/2)) $((H*8/10)) $((W/2)) $((H*2/10)); sleep 5; shot and_9
-
-        adb logcat -d | grep -iE "flutter|FATAL|slajd" | tail -60 >> out/and.txt
-
-        X
-
-        '
-    - uses: reactivecircus/android-emulator-runner@v2
-      with:
-        api-level: 34
-        arch: x86_64
-        target: default
-        profile: pixel_6
-        script: bash a.sh
-        ram-size: 4096M
-        cores: 4
-    - if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: shots-and
-        path: out
-    - if: always()
-      shell: bash
-      run: cp -r out /tmp/out_android; git config user.name ci; git config user.email ci@x; git checkout --orphan r-android; git rm -rfq --cached . ; git add -f out; git commit -qm r; git push -f origin r-android
   windows:
     runs-on: windows-latest
     defaults:
@@ -142,7 +36,7 @@ jobs:
 
         function K($k,$t,$n){[System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep $t; if($n){Shot $n}}
 
-        K ''^{ENTER}'' 6 win_2; K ''{ESC}'' 3 $null; K ''^2'' 3 win_3; K ''^{ENTER}'' 8 win_4; K ''{ESC}'' 3 win_5
+        [W]::SetCursorPos(500,120); [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); [W]::mouse_event(4,0,0,0,[IntPtr]::Zero); Start-Sleep 2; K ''^{ENTER}'' 6 win_2; K ''{ESC}'' 3 $null; K ''^2'' 3 win_3; K ''^{ENTER}'' 8 win_4; K ''{ESC}'' 3 win_5
 
         $p.Refresh(); "ukonceno: $($p.HasExited)" | Out-File out/win.txt -Append
 
