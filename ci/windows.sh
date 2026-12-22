@@ -20,4 +20,4 @@ ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
 [ -f "$ISCC" ] || choco install innosetup -y --no-progress
 VER=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')
 mkdir -p dist
-MSYS_NO_PATHCONV=1 "$ISCC" "/DVer=$VER" ci/windows.iss
+MSYS_NO_PATHCONV=1 "$ISCC" "/DSlajdVersion=$VER" ci/windows.iss
