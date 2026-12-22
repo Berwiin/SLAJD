@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -d windows ] || flutter create --platforms=windows --org cz.m --project-name slajd .
 perl -pi -e 's/set\(BINARY_NAME "[^"]*"\)/set(BINARY_NAME "SLAJD")/' windows/CMakeLists.txt
-perl -pi -e 's/L"slajd"/L"SLAJD"/; s/Win32Window::Size size\(\d+, \d+\)/Win32Window::Size size(480, 840)/' windows/runner/main.cpp
+perl -pi -e 's/L"slajd"/L"SLAJD"/; s/Win32Window::Size size\(\d+, \d+\)/Win32Window::Size size(1280, 820)/' windows/runner/main.cpp
 perl -pi -e 's/"slajd"/"SLAJD"/g; s/slajd\.exe/SLAJD.exe/g' windows/runner/Runner.rc
 cp assets/icon/app_icon.ico windows/runner/resources/app_icon.ico
 cp native/windows/slajd_screen.h windows/runner/

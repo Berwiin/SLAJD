@@ -1,0 +1,15 @@
+name: shots
+on: { push: { branches: [ci-test] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          flutter pub get
+          (flutter analyze --no-fatal-infos --no-fatal-warnings | grep -v deprecated; SHOTS=1 flutter test --update-goldens --reporter expanded) > log.txt 2>&1 || true
+          git config user.name ci; git config user.email ci@x
+          git checkout -b ci-shots; git add -f log.txt test/shots || git add -f log.txt; git commit -qm shots; git push -f origin ci-shots

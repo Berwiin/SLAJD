@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'desktop.dart';
 import 'fonts.dart';
 import 'prompter_editor.dart';
 import 'prompter_models.dart';
@@ -19,7 +20,14 @@ class PrompterHome extends StatefulWidget {
   State<PrompterHome> createState() => _PrompterHomeState();
 }
 
-class _PrompterHomeState extends State<PrompterHome> {
+class _PrompterHomeState extends State<PrompterHome> with DesktopKeys {
+  @override
+  Map<LogicalKeyboardKey, VoidCallback> get desktopKeys => {
+        LogicalKeyboardKey.enter: _play,
+        LogicalKeyboardKey.numpadEnter: _play,
+        LogicalKeyboardKey.keyN: () => _newScript(),
+      };
+
   List<Script> _scripts = [];
   String? _selectedId;
   PrompterSettings _s = const PrompterSettings();
@@ -93,7 +101,7 @@ class _PrompterHomeState extends State<PrompterHome> {
     });
     await PrompterStore.saveScripts(_scripts);
     await PrompterStore.saveSelected(s.id);
-    if (openEditor) await _edit(s);
+    if (openEditor && !isDesktop) await _edit(s);
   }
 
   Future<void> _paste() async {
@@ -186,9 +194,97 @@ class _PrompterHomeState extends State<PrompterHome> {
     if (result != null && mounted) _setS(result);
   }
 
+  Widget _desktop() {
+    final sel = _selected;
+    return DesktopWorkspace(
+      listTitle: tr('Texty'),
+      listActions: [
+        MiniButton(icon: Icons.content_paste_rounded, tooltip: tr('Vložit ze schránky'), onPressed: _paste),
+        MiniButton(
+            icon: Icons.add_rounded,
+            tooltip: '${tr('Nový text')}  ${shortcutLabel('N')}',
+            onPressed: () => _newScript()),
+      ],
+      list: _scripts.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Hint(tr('Zatím žádný text. Přidej nový tlačítkem + nebo vlož text ze schránky.')),
+            )
+          : ListView.builder(
+              itemCount: _scripts.length,
+              itemBuilder: (_, i) {
+                final s = _scripts[i];
+                return DesktopListRow(
+                  key: ValueKey(s.id),
+                  title: s.displayTitle,
+                  subtitle: '${wordsLabel(s.words)} · ${formatDuration(s.words / _s.wpm * 60)}',
+                  selected: s.id == _selectedId,
+                  onTap: () => _select(s),
+                  menu: {
+                    tr('Číst'): () {
+                      _select(s);
+                      _play();
+                    },
+                    tr('Duplikovat'): () => _duplicate(s),
+                    tr('Smazat'): () => _delete(s),
+                  },
+                );
+              },
+            ),
+      title: sel?.displayTitle ?? 'Prompter',
+      tools: [
+        ToolButton(
+            icon: Icons.play_arrow_rounded,
+            label: tr('Číst'),
+            shortcut: '${tr('Celá obrazovka')}  ${shortcutLabel('Enter')}',
+            primary: true,
+            onPressed: sel == null ? null : _play),
+      ],
+      body: Column(
+        children: [
+          Expanded(
+            flex: 5,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
+              child: Center(child: _preview()),
+            ),
+          ),
+          Expanded(
+            flex: 5,
+            child: sel == null
+                ? Center(
+                    child: Text(tr('Vyber nebo přidej text vlevo.'), style: const TextStyle(color: Colors.white38)))
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                    child: ScriptEditorPage(
+                        key: ValueKey(sel.id), script: sel, wpm: _s.wpm, onChanged: _replace, embedded: true),
+                  ),
+          ),
+        ],
+      ),
+      inspector: [
+        Section(title: tr('PÍSMO'), children: _textControls()),
+        Section(title: tr('ČTENÍ'), children: _readingControls()),
+        Section(title: tr('SKLO A ZRCADLENÍ'), children: _mirrorControls()),
+        Section(title: tr('KLÁVESY PŘI ČTENÍ'), children: [
+          for (final k in [
+            (tr('Mezerník'), tr('pauza a pokračování')),
+            ('↑  ↓', tr('posun textu')),
+            ('←  →', tr('rychlost')),
+            ('R', tr('znovu od začátku')),
+            ('M', tr('zrcadlení')),
+            ('Esc', tr('konec')),
+          ])
+            FieldLabel(k.$2, value: k.$1),
+        ]),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_loaded) return const SizedBox();
+    if (isDesktop) return _desktop();
     return Column(
       children: [
         Expanded(
@@ -478,9 +574,12 @@ class _PrompterHomeState extends State<PrompterHome> {
 
   List<Widget> _mirrorControls() {
     return [
-      Hint(tr('U profesionálního teleprompteru leží telefon displejem nahoru pod šikmým sklem. '
-          'Sklo text odráží a zrcadlově ho otočí, proto se musí zobrazit obráceně, aby se v odrazu četl správně. '
-          'Černé pozadí se ve skle neodráží, takže kamera vidí skrz a ty vidíš jen písmena.')),
+      isDesktop
+          ? Hint(tr(
+              'Monitor nebo notebook leží pod šikmým sklem teleprompteru. Sklo obraz zrcadlí, proto se text zobrazí obráceně a v odrazu se čte správně.'))
+          : Hint(tr('U profesionálního teleprompteru leží telefon displejem nahoru pod šikmým sklem. '
+              'Sklo text odráží a zrcadlově ho otočí, proto se musí zobrazit obráceně, aby se v odrazu četl správně. '
+              'Černé pozadí se ve skle neodráží, takže kamera vidí skrz a ty vidíš jen písmena.')),
       FieldLabel(tr('Zrcadlení')),
       Pills<int>(
         values: const [0, 1, 2, 3],

@@ -11,10 +11,16 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let controller = FlutterViewController()
     self.contentViewController = controller
-    self.setContentSize(NSSize(width: 480, height: 840))
-    self.minSize = NSSize(width: 400, height: 560)
+    // Okno na sirku, tmava lista v barve aplikace.
+    let area = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1280, height: 800)
+    self.setContentSize(NSSize(width: min(1280, area.width), height: min(800, area.height - 28)))
+    self.minSize = NSSize(width: 1000, height: 640)
+    self.appearance = NSAppearance(named: .darkAqua)
+    self.titlebarAppearsTransparent = true
+    self.backgroundColor = NSColor(srgbRed: 7 / 255, green: 8 / 255, blue: 10 / 255, alpha: 1)
     self.collectionBehavior.insert(.fullScreenPrimary)
     self.center()
+    self.setFrameAutosaveName("SLAJD")
     RegisterGeneratedPlugins(registry: controller)
 
     let ch = FlutterMethodChannel(name: "slajd/screen", binaryMessenger: controller.engine.binaryMessenger)

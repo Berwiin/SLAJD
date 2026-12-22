@@ -43,6 +43,22 @@ class Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isDesktop) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: const TextStyle(
+                    fontSize: 11, letterSpacing: 1.5, color: Colors.white60, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            ...children,
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: Column(

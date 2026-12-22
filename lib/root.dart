@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'desktop.dart';
 import 'i18n.dart';
 import 'panel_home.dart';
 import 'prompter_home.dart';
@@ -15,7 +16,13 @@ class RootPage extends StatefulWidget {
   State<RootPage> createState() => _RootPageState();
 }
 
-class _RootPageState extends State<RootPage> {
+class _RootPageState extends State<RootPage> with DesktopKeys {
+  @override
+  Map<LogicalKeyboardKey, VoidCallback> get desktopKeys => {
+        LogicalKeyboardKey.digit1: () => _select(0),
+        LogicalKeyboardKey.digit2: () => _select(1),
+      };
+
   static const _kTab = 'tab';
   int _tab = 0;
 
@@ -36,8 +43,29 @@ class _RootPageState extends State<RootPage> {
     SharedPreferences.getInstance().then((p) => p.setInt(_kTab, t));
   }
 
+  Widget _pages() => IndexedStack(
+        index: _tab,
+        sizing: StackFit.expand,
+        children: [
+          // Skryta zalozka nebezi, at zbytecne nezere baterku.
+          TickerMode(enabled: _tab == 0, child: const PanelHome()),
+          TickerMode(enabled: _tab == 1, child: const PrompterHome()),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
+    if (isDesktop) {
+      return Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DesktopRail(tab: _tab, onSelect: _select, onLanguage: I18n.set),
+            Expanded(child: _pages()),
+          ],
+        ),
+      );
+    }
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -49,14 +77,7 @@ class _RootPageState extends State<RootPage> {
             children: [
               _header(),
               Expanded(
-                child: IndexedStack(
-                  index: _tab,
-                  children: [
-                    // Skryta zalozka nebezi, at zbytecne nezere baterku.
-                    TickerMode(enabled: _tab == 0, child: const PanelHome()),
-                    TickerMode(enabled: _tab == 1, child: const PrompterHome()),
-                  ],
-                ),
+                child: _pages(),
               ),
             ],
           )),

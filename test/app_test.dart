@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,5 +151,63 @@ void main() {
       await t.pump(const Duration(seconds: 2));
       expect(SignPanel, isNotNull);
     });
+  }
+
+  for (final p in [TargetPlatform.macOS, TargetPlatform.windows]) {
+    for (final sz in const [Size(1280, 800), Size(1000, 612)]) {
+      final lang = p == TargetPlatform.macOS ? 'cs' : 'en';
+      final n = 'pc_${lang}_${sz.width.round()}';
+      testWidgets('pocitac ${p.name} ${sz.width.round()}', (t) async {
+        debugDefaultTargetPlatformOverride = p;
+        try {
+          SharedPreferences.setMockInitialValues({'lang': lang});
+          await I18n.load();
+          size(t, sz.width, sz.height);
+          t.view.display.devicePixelRatio = 1;
+          t.view.display.size = const Size(1920, 1080);
+          addTearDown(t.view.display.reset);
+          final mod = p == TargetPlatform.macOS ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+          Future<void> key(LogicalKeyboardKey k) async {
+            await t.sendKeyDownEvent(mod);
+            await t.sendKeyEvent(k);
+            await t.sendKeyUpEvent(mod);
+            await settle(t, 12);
+          }
+
+          await t.pumpWidget(const SlajdApp());
+          await settle(t);
+          await shot(t, '${n}_panel');
+          await key(LogicalKeyboardKey.keyS);
+          expect((await t.runAsync(Store.loadSaved))!.length, 6);
+          await t.drag(find.byType(ListView).last, const Offset(0, -700));
+          await settle(t, 100);
+          await shot(t, '${n}_panel2');
+          await key(LogicalKeyboardKey.enter);
+          expect(find.byType(PlayerPage), findsOneWidget);
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await settle(t, 12);
+          expect(find.byType(PlayerPage), findsNothing);
+
+          await key(LogicalKeyboardKey.digit2);
+          await shot(t, '${n}_prompter');
+          await key(LogicalKeyboardKey.keyN);
+          await t.enterText(find.byType(TextField).hitTestable().last, 'Ahoj svete');
+          await settle(t, 12);
+          expect((await t.runAsync(PrompterStore.loadScripts))!.first.body, 'Ahoj svete');
+          await t.drag(find.byType(ListView).hitTestable().last, const Offset(0, -2000));
+          await settle(t, 12);
+          await shot(t, '${n}_prompter2');
+          await key(LogicalKeyboardKey.enter);
+          expect(find.byType(PrompterPlayerPage), findsOneWidget);
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await settle(t, 12);
+          expect(find.byType(PrompterPlayerPage), findsNothing);
+          await t.pumpWidget(const SizedBox());
+          await t.pump(const Duration(seconds: 5));
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
   }
 }
