@@ -1,0 +1,3 @@
+exe: True
+0 0 1024 720
+ukonceno: False

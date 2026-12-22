@@ -1,0 +1,143 @@
+Recreating project ....
+  .idea\libraries\Dart_SDK.xml (created)
+  .idea\libraries\KotlinJavaRuntime.xml (created)
+  .idea\modules.xml (created)
+  .idea\runConfigurations\main_dart.xml (created)
+  .idea\workspace.xml (created)
+  slajd.iml (created)
+  windows\.gitignore (created)
+  windows\CMakeLists.txt (created)
+  windows\flutter\CMakeLists.txt (created)
+  windows\runner\CMakeLists.txt (created)
+  windows\runner\flutter_window.cpp (created)
+  windows\runner\flutter_window.h (created)
+  windows\runner\main.cpp (created)
+  windows\runner\resource.h (created)
+  windows\runner\resources\app_icon.ico (created)
+  windows\runner\runner.exe.manifest (created)
+  windows\runner\Runner.rc (created)
+  windows\runner\utils.cpp (created)
+  windows\runner\utils.h (created)
+  windows\runner\win32_window.cpp (created)
+  windows\runner\win32_window.h (created)
+  test\widget_test.dart (created)
+Got dependencies.
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Wrote 22 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ flutter run
+
+Your application code is in .\lib\main.dart.
+
+Resolving dependencies...
+Downloading packages...
+  flutter_lints 5.0.0 (6.0.0 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+5 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Building Windows application...                                    86.9s
+√ Built build\windows\x64\runner\Release\SLAJD.exe
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.1
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Program Files (x86)\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 2
+Parsing [Setup] section, line 3
+Parsing [Setup] section, line 4
+Parsing [Setup] section, line 5
+Parsing [Setup] section, line 6
+Parsing [Setup] section, line 7
+Parsing [Setup] section, line 8
+Parsing [Setup] section, line 9
+Parsing [Setup] section, line 10
+Parsing [Setup] section, line 11
+Parsing [Setup] section, line 12
+Parsing [Setup] section, line 13
+Parsing [Setup] section, line 14
+Parsing [Setup] section, line 15
+Parsing [Setup] section, line 16
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+Parsing [Languages] section, line 19
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+Parsing [Languages] section, line 20
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Languages\Czech.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [Languages] section, line 19
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Default.isl
+Parsing [Languages] section, line 20
+   Reading file: C:\Program Files (x86)\Inno Setup 6\Languages\Czech.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 23
+Parsing [Icons] section, line 29
+Parsing [Icons] section, line 30
+Parsing [Run] section, line 33
+Parsing [Files] section, line 26
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\dartjni.dll
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\flutter_windows.dll
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\msvcp140.dll
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\SLAJD.exe
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\vcruntime140.dll
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\vcruntime140_1.dll
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\app.so
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\icudtl.dat
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\AssetManifest.bin
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\FontManifest.json
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\NativeAssetsManifest.json
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\NOTICES.Z
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\BigShouldersStencil.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Bytesized-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\ChakraPetch-Bold.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Doto.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Handjet.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Jersey10-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Jersey15-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\JetBrainsMono.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Michroma-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Micro5-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Oxanium.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\PixelifySans.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\PressStart2P-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Rajdhani-Bold.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\SpaceMono-Bold.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\Tomorrow-Bold.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\assets\fonts\VT323-Regular.ttf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\fonts\MaterialIcons-Regular.otf
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\shaders\ink_sparkle.frag
+   Compressing: D:\a\SLAJD\SLAJD\ci\..\build\windows\x64\runner\Release\data\flutter_assets\shaders\stretch_effect.frag
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+
+Successful compile (9.453 sec). Resulting Setup program filename is:
+D:\a\SLAJD\SLAJD\dist\SLAJD-Setup.exe
