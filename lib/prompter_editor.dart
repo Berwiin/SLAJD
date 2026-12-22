@@ -146,6 +146,15 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
     );
   }
 
+  List<Widget> _chips() => [
+        InsertChip(label: tr('Vložit ze schránky'), accent: true, onTap: _pasteAtCursor),
+        InsertChip(
+            label: I18n.isEn ? '[PAUSE]' : '[PAUZA]', onTap: () => _insert(I18n.isEn ? '\n[PAUSE]\n' : '\n[PAUZA]\n')),
+        InsertChip(label: tr('[poznámka]'), onTap: () => _insert('[]', cursorBack: 1)),
+        InsertChip(label: tr('Aa velká/malá'), onTap: _upperSelection),
+        InsertChip(label: tr('Vymazat vše'), onTap: _clearAll),
+      ];
+
   Widget _content(double dur) {
     return SafeArea(
       top: false,
@@ -176,47 +185,45 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _body,
-                focusNode: _bodyFocus,
-                autofocus: widget.embedded && widget.script.body.isEmpty,
-                expands: true,
-                maxLines: null,
-                minLines: null,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white, fontFamily: null),
-                decoration: InputDecoration(
-                  hintText: tr('Sem napiš nebo vlož text, který budeš číst.\n\n'
-                      '[poznámky piš do hranatých závorek]\n'
-                      '[PAUZA] text zastaví'),
-                  hintStyle: const TextStyle(color: Colors.white24),
-                  filled: true,
-                  fillColor: kCard,
-                  contentPadding: const EdgeInsets.all(14),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              child: Stack(fit: StackFit.expand, children: [
+                TextField(
+                  controller: _body,
+                  focusNode: _bodyFocus,
+                  autofocus: widget.embedded && widget.script.body.isEmpty,
+                  expands: true,
+                  maxLines: null,
+                  minLines: null,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white, fontFamily: null),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: kCard,
+                    contentPadding: const EdgeInsets.all(14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  ),
+                  onChanged: (_) => _changed(),
                 ),
-                onChanged: (_) => _changed(),
-              ),
+                if (_body.text.isEmpty)
+                  IgnorePointer(
+                      child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Text(
+                              tr('Sem napiš nebo vlož text, který budeš číst.\n\n'
+                                  '[poznámky piš do hranatých závorek]\n'
+                                  '[PAUZA] text zastaví'),
+                              style: const TextStyle(fontSize: 17, height: 1.45, color: Colors.white24)))),
+              ]),
             ),
           ),
-          Container(
-            height: 50,
-            padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                InsertChip(label: tr('Vložit ze schránky'), accent: true, onTap: _pasteAtCursor),
-                InsertChip(
-                    label: I18n.isEn ? '[PAUSE]' : '[PAUZA]',
-                    onTap: () => _insert(I18n.isEn ? '\n[PAUSE]\n' : '\n[PAUZA]\n')),
-                InsertChip(label: tr('[poznámka]'), onTap: () => _insert('[]', cursorBack: 1)),
-                InsertChip(label: tr('Aa velká/malá'), onTap: _upperSelection),
-                InsertChip(label: tr('Vymazat vše'), onTap: _clearAll),
-              ],
-            ),
-          ),
+          if (widget.embedded)
+            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 10, 8), child: Wrap(runSpacing: 6, children: _chips()))
+          else
+            Container(
+                height: 50,
+                padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+                child: ListView(scrollDirection: Axis.horizontal, children: _chips())),
         ],
       ),
     );

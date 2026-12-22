@@ -179,11 +179,7 @@ void main() {
           await shot(t, '${n}_panel');
           await key(LogicalKeyboardKey.keyS);
           expect((await t.runAsync(Store.loadSaved))!.length, 6);
-          await t.drag(
-              find.byType(Slider).hitTestable().evaluate().isEmpty
-                  ? find.byType(ListView).hitTestable().last
-                  : find.byType(ListView).hitTestable().last,
-              const Offset(0, -900));
+          await t.drag(find.byType(ListView).hitTestable().last, const Offset(0, -900));
           await settle(t, 100);
           await shot(t, '${n}_panel2');
           await key(LogicalKeyboardKey.enter);

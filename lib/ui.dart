@@ -155,15 +155,17 @@ class Pills<T> extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
-                  child: Text(
-                    label(v),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: v == selected ? Colors.black : Colors.white70,
-                    ),
-                  ),
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label(v),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: v == selected ? Colors.black : Colors.white70,
+                        ),
+                      )),
                 ),
               ),
             ),
@@ -195,7 +197,10 @@ class SwitchRow extends StatelessWidget {
               ],
             ),
           ),
-          Switch(value: value, onChanged: onChanged),
+          if (isDesktop)
+            SizedBox(width: 40, height: 30, child: FittedBox(child: Switch(value: value, onChanged: onChanged)))
+          else
+            Switch(value: value, onChanged: onChanged),
         ],
       ),
     );

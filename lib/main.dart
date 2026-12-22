@@ -38,12 +38,14 @@ class SlajdApp extends StatelessWidget {
         colorScheme: scheme,
         scaffoldBackgroundColor: kBg,
         fontFamily: kUiFont,
-        sliderTheme: const SliderThemeData(
+        sliderTheme: SliderThemeData(
+          padding: isDesktop ? const EdgeInsets.fromLTRB(7, 6, 7, 12) : null,
+          thumbShape: isDesktop ? const RoundSliderThumbShape(enabledThumbRadius: 7) : null,
           trackHeight: 3,
           activeTrackColor: kAmber,
           inactiveTrackColor: kLine,
           thumbColor: kAmber,
-          overlayColor: Color(0x22FFA21F),
+          overlayColor: const Color(0x22FFA21F),
         ),
         switchTheme: SwitchThemeData(
           thumbColor: WidgetStateProperty.resolveWith(
