@@ -1,0 +1,66 @@
+Recreating project ....
+  slajd.iml (created)
+  macos/Runner.xcworkspace/contents.xcworkspacedata (created)
+  macos/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  macos/RunnerTests/RunnerTests.swift (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png (created)
+  macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png (created)
+  macos/Runner/DebugProfile.entitlements (created)
+  macos/Runner/Base.lproj/MainMenu.xib (created)
+  macos/Runner/MainFlutterWindow.swift (created)
+  macos/Runner/Configs/Debug.xcconfig (created)
+  macos/Runner/Configs/Release.xcconfig (created)
+  macos/Runner/Configs/Warnings.xcconfig (created)
+  macos/Runner/Configs/AppInfo.xcconfig (created)
+  macos/Runner/AppDelegate.swift (created)
+  macos/Runner/Info.plist (created)
+  macos/Runner/Release.entitlements (created)
+  macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  macos/Runner.xcodeproj/project.pbxproj (created)
+  macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme (created)
+  macos/Flutter/Flutter-Debug.xcconfig (created)
+  macos/Flutter/Flutter-Release.xcconfig (created)
+  macos/.gitignore (created)
+  .idea/runConfigurations/main_dart.xml (created)
+  .idea/libraries/Dart_SDK.xml (created)
+  .idea/libraries/KotlinJavaRuntime.xml (created)
+  .idea/modules.xml (created)
+  .idea/workspace.xml (created)
+  test/widget_test.dart (created)
+Got dependencies.
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Wrote 34 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ flutter run
+
+Your application code is in ./lib/main.dart.
+
+Resolving dependencies...
+Downloading packages...
+  flutter_lints 5.0.0 (6.0.0 available)
+  lints 5.1.1 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+5 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Building macOS application...                                   
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'Flutter Assemble' from project 'Runner')
+✓ Built build/macos/Build/Products/Release/SLAJD.app (47.3MB)
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /Users/runner/work/SLAJD/SLAJD/build/dmgenv/bin/python3.15 -m pip install --upgrade pip

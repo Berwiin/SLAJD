@@ -1,0 +1,10 @@
+total 104
+drwxr-xr-x  6 runner  staff    272 Dec 22 22:33 .
+drwxr-xr-x  4 root    wheel    128 Dec 22 22:34 ..
+-rw-r--r--  1 runner  staff  26264 Dec 22 22:33 .background.tiff
+-rw-r--r--  1 runner  staff  16388 Dec 22 22:33 .DS_Store
+lrwxr-xr-x  1 runner  staff     13 Dec 22 22:33 Applications -> /Applications
+drwxr-xr-x  3 runner  staff    102 Dec 22 22:33 SLAJD.app
+x86_64 arm64
+0, 31, 1024, 674
+4021 SLAJD
