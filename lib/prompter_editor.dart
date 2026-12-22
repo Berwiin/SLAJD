@@ -218,7 +218,9 @@ class _ScriptEditorPageState extends State<ScriptEditorPage> {
             ),
           ),
           if (widget.embedded)
-            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 10, 8), child: Wrap(runSpacing: 6, children: _chips()))
+            Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+                child: SizedBox(width: double.infinity, child: Wrap(runSpacing: 6, children: _chips())))
           else
             Container(
                 height: 50,
