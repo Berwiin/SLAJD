@@ -25,7 +25,13 @@ mixin DesktopKeys<T extends StatefulWidget> on State<T> {
     if (!(_mac ? k.isMetaPressed : k.isControlPressed) || k.isAltPressed) return false;
     if (!TickerMode.valuesOf(context).enabled) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    final f = desktopKeys[e.logicalKey];
+    // Cisla podle polohy klavesy: na ceske klavesnici jsou na nich pismena s hacky.
+    final key = switch (e.physicalKey) {
+      PhysicalKeyboardKey.digit1 || PhysicalKeyboardKey.numpad1 => LogicalKeyboardKey.digit1,
+      PhysicalKeyboardKey.digit2 || PhysicalKeyboardKey.numpad2 => LogicalKeyboardKey.digit2,
+      _ => e.logicalKey,
+    };
+    final f = desktopKeys[key];
     if (f == null) return false;
     f();
     return true;
