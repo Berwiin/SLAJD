@@ -481,13 +481,16 @@ class _PrompterHomeState extends State<PrompterHome> with DesktopKeys {
       SwitchRow(title: tr('Velká písmena'), value: _s.upper, onChanged: (v) => _setS(_s.copyWith(upper: v))),
       const SizedBox(height: 8),
       FieldLabel(tr('Barvy'), value: tr(_s.colors.name)),
-      SizedBox(
-        height: 54,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [for (final c in kSchemes) _schemeTile(c)],
+      if (isDesktop)
+        Wrap(runSpacing: 8, children: [for (final c in kSchemes) SizedBox(height: 44, child: _schemeTile(c))])
+      else
+        SizedBox(
+          height: 54,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [for (final c in kSchemes) _schemeTile(c)],
+          ),
         ),
-      ),
     ];
   }
 

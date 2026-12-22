@@ -173,13 +173,16 @@ class _PanelHomeState extends State<PanelHome> with DesktopKeys {
                 return DesktopListRow(
                   key: ObjectKey(c),
                   title: _nameOf(c),
-                  subtitle: '${fontById(c.font).name} · ${tr(kStyleNames[c.style]!)}',
+                  subtitle: fontById(c.font).name,
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(5),
                     child: SizedBox(
                       width: 54,
                       height: 30,
-                      child: TickerMode(enabled: false, child: SignPanel(config: c.copyWith(centerIfFits: true))),
+                      child: SignPanel(
+                          config: c.copyWith(
+                              toLeft: true, gap: GapMode.short, mode: DisplayMode.scroll, blink: 0, glow: false),
+                          still: true),
                     ),
                   ),
                   selected: identical(c, _picked),
@@ -428,13 +431,16 @@ class _PanelHomeState extends State<PanelHome> with DesktopKeys {
       ),
       const SizedBox(height: 14),
       FieldLabel(tr('Barva'), value: tr(colorById(_cfg.color).name)),
-      SizedBox(
-        height: 40,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [for (final c in kColors) _swatch(c)],
+      if (isDesktop)
+        Wrap(children: [for (final c in kColors) _swatch(c)])
+      else
+        SizedBox(
+          height: 40,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [for (final c in kColors) _swatch(c)],
+          ),
         ),
-      ),
       if (_cfg.color == kCustom) ...[
         const SizedBox(height: 6),
         _hueSlider(),
