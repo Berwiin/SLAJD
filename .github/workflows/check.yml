@@ -1,0 +1,125 @@
+name: check
+on: { push: { branches: [ci-test] } }
+permissions: { contents: write }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter test
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash build_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: build/ipa/SLAJD.ipa, if-no-files-found: error }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/macos.sh
+      - run: |
+          mkdir out; hdiutil attach dist/SLAJD.dmg; open /Volumes/SLAJD || true; sleep 6; screencapture -x out/mac_dmg.png; ls -la /Volumes/SLAJD > out/mac.txt
+          cp -R /Volumes/SLAJD/SLAJD.app /Applications/; osascript -e 'tell app "Finder" to close windows' || true
+          lipo -archs /Applications/SLAJD.app/Contents/MacOS/SLAJD >> out/mac.txt; open /Applications/SLAJD.app; sleep 10; screencapture -x out/mac_1.png
+          brew install -q cliclick || true
+          system_profiler SPDisplaysDataType | grep Resol >> out/mac.txt
+          P=$(osascript -e 'tell app "System Events" to tell process "SLAJD" to get {position, size} of window 1' 2>&1); echo "$P" >> out/mac.txt
+          set -- $(echo $P | tr ',' ' ')
+          cliclick c:$(( $1 + $3*65/100 )),$(( $2 + $4 - 37 )) || true
+          sleep 7; screencapture -x out/mac_2.png
+          osascript -e 'tell app "System Events" to key code 53' || true; sleep 4; screencapture -x out/mac_3.png
+          pgrep -l SLAJD >> out/mac.txt || echo SPADLO >> out/mac.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots-mac, path: out }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: zulu, java-version: '21' }
+      # Maven Central obcas vraci 429: zrcadlo od Googlu jako prvni zdroj
+      - name: Zrcadlo Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s ->
+            s.pluginManagement.repositories { maven { url mirror }; gradlePluginPortal() }
+            s.dependencyResolutionManagement.repositories { maven { url mirror } }
+          }
+          allprojects {
+            buildscript { repositories { maven { url mirror } } }
+          }
+          EOF
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/android.sh
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          mkdir out; cat > a.sh <<'X'
+          adb install dist/SLAJD.apk
+          adb shell monkey -p cz.m.slajd 1; sleep 12; adb exec-out screencap -p > out/and_1.png
+          S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
+          adb shell input tap $((W*65/100)) $((H*93/100)); sleep 7; adb exec-out screencap -p > out/and_2.png
+          adb shell input keyevent 4; sleep 4; adb exec-out screencap -p > out/and_3.png
+          adb shell input keyevent 3; sleep 2; adb shell input swipe $((W/2)) $((H*8/10)) $((W/2)) $((H*2/10)); sleep 4; adb exec-out screencap -p > out/and_4.png
+          adb logcat -d | grep -iE "flutter|FATAL" | tail -40 > out/and.txt
+          X
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, arch: x86_64, target: google_apis, profile: pixel_6, script: bash a.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots-and, path: out }
+
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ci/windows.sh
+      - shell: pwsh
+        run: |
+          mkdir out | Out-Null
+          Start-Process dist/SLAJD-Setup.exe -ArgumentList '/VERYSILENT','/TASKS=desktopicon' -Wait
+          $exe="$env:LOCALAPPDATA\Programs\SLAJD\SLAJD.exe"; "exe: $(Test-Path $exe)" | Out-File out/win.txt
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[StructLayout(LayoutKind.Sequential)]public struct R{public int L,T,R2,B;}[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int t,bool b);}'
+          function Shot($n){$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$m=New-Object System.Drawing.Bitmap $b.Width,$b.Height;$g=[System.Drawing.Graphics]::FromImage($m);$g.CopyFromScreen(0,0,0,0,$m.Size);$m.Save("$PWD/out/$n.png")}
+          $p=Start-Process $exe -PassThru; Start-Sleep 10; $p.Refresh(); $h=$p.MainWindowHandle
+          [W]::MoveWindow($h,40,0,496,720,$true); [W]::SetForegroundWindow($h); Start-Sleep 3; Shot win_1
+          $r=New-Object W+R; [W]::GetWindowRect($h,[ref]$r); "$($r.L) $($r.T) $($r.R2) $($r.B)" | Out-File out/win.txt -Append
+          [W]::SetCursorPos($r.L+330,$r.B-48); [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); [W]::mouse_event(4,0,0,0,[IntPtr]::Zero); Start-Sleep 6; Shot win_2
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3; Shot win_3
+          $p.Refresh(); "ukonceno: $($p.HasExited)" | Out-File out/win.txt -Append
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots-win, path: out }
+
+  push:
+    needs: [test, ios, macos, android, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: shots, pattern: 'shots-*', merge-multiple: true }
+      - run: |
+          echo '${{ toJSON(needs) }}' > shots/needs.json
+          git config user.name ci; git config user.email ci@x
+          git checkout -b ci-shots2; git add -f shots; git commit -qm shots; git push -f origin ci-shots2
