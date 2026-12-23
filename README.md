@@ -1,83 +1,96 @@
+<div align="center">
+
 # SLAJD
 
-[English below](#english)
+**Your text on a tram LED panel, across the whole screen. And a teleprompter.**
+For iPhone, Android, Mac and Windows.
 
-Jezdící text přes celou obrazovku jako LED panel v tramvaji, a k tomu teleprompter.
+<img src="docs/img/demo.gif" width="660" alt="Text scrolling across an LED panel">
 
-## Instalace
+### [Download](https://github.com/Berwiin/SLAJD/releases/latest) &nbsp;|&nbsp; [Česky](docs/NAVOD.md) &nbsp;|&nbsp; [Support](https://ko-fi.com/martinfilip)
 
-Všechno je v Releases:
+</div>
 
-* `SLAJD.dmg`: Mac, přetáhni do Aplikací. První spuštění povol v Nastavení systému > Soukromí a zabezpečení > Přesto otevřít
-* `SLAJD-Setup.exe`: Windows 10 a 11. Když se ozve SmartScreen: Více informací > Přesto spustit
-* `SLAJD.apk`: Android
-* `SLAJD.ipa`: iPhone, přes SideStore nebo FlareStore
+## Panel
 
-Aplikace je česky i anglicky. Jazyk se řídí systémem, nebo ho přepneš ikonou zeměkoule nahoře.
+![Four panel styles](docs/img/styles.jpg)
 
-## Sestavení
+Round or square LEDs, flip dots like on old trams, or smooth text. Pixel and technical fonts, all with Czech accents.
 
-V Terminálu:
+| | |
+|---|---|
+| **Messages** | every line is one message, they scroll in a row or take turns |
+| **Live text** | `{time}`, `{time:s}`, `{date}` and `{day}` update by themselves |
+| **Route number** | stays on the left while the text moves next to it |
+| **Look** | 8 colours, rainbow or your own, brightness, glow, inversion, worn panel with dead dots |
+| **Motion** | left or right, speed, gap, blinking, mirroring |
+
+## Teleprompter
+
+![Reading normally and mirrored for glass](docs/img/glass.jpg)
+
+Speed is set in words per minute, so your pace stays the same with any font size. `[Notes]` have another colour, `[PAUSE]` stops the text. Reading line, countdown, elapsed and remaining time, Bluetooth remote or keyboard.
+
+**With glass:** tap *Set up for glass*. The text is mirrored and reads correctly in the reflection. If it is upside down, choose *Vertical*.
+
+## Made for the computer too
+
+<table><tr><td width="50%">
+
+**Panel**
+
+![Panel on a Mac](docs/img/mac-panel.png)
+
+</td><td>
+
+**Teleprompter**
+
+![Teleprompter on a Mac](docs/img/mac-prompter.png)
+
+</td></tr></table>
+
+| Mac | Windows | |
+|---|---|---|
+| Cmd + Enter | Ctrl + Enter | start on the full screen, Esc returns |
+| Cmd + S | Ctrl + S | save the panel |
+| Cmd + N | Ctrl + N | new script |
+| Cmd + 1, 2 | Ctrl + 1, 2 | Panel, Prompter |
+
+## How to get it
+
+Everything is in **[Releases](https://github.com/Berwiin/SLAJD/releases/latest)**.
+
+| File | System | First start |
+|---|---|---|
+| `SLAJD.dmg` | Mac, Apple and Intel | drag to Applications, then System Settings > Privacy & Security > Open Anyway |
+| `SLAJD-Setup.exe` | Windows 10 and 11 | More info > Run anyway |
+| `SLAJD.apk` | Android | allow installing from this source |
+| `SLAJD.ipa` | iPhone, iOS 15+ | install with SideStore or FlareStore |
+
+The apps are not signed with a paid certificate, that is why the system asks. English and Czech, the app follows your system or you switch it with the globe icon.
+
+## Support
+
+SLAJD is free, without ads and without an account.
+
+<p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/img/kofi.svg" width="760" alt="This project runs on coffee. Support it on Ko-fi, ko-fi.com/martinfilip"></a></p>
+
+A star on GitHub helps too.
+
+<details>
+<summary><b>For developers</b></summary>
+
+Flutter. Results are in `dist`, the iPhone build is in `build/ipa`.
 
 ```
-cd ~/Desktop/slajd && bash build_ipa.sh
+bash build_ipa.sh     # iPhone, needs a Mac with Xcode
+bash ci/macos.sh      # SLAJD.dmg
+bash ci/android.sh    # SLAJD.apk
+bash ci/windows.sh    # SLAJD-Setup.exe, in Git Bash on Windows
 ```
 
-Při prvním spuštění se samo zavolá `setup.sh` (vytvoří složku ios, nastaví Info.plist, ikonu a stáhne balíčky). IPA pak najdeš v `build/ipa/SLAJD.ipa` a nainstaluješ přes SideStore nebo FlareStore.
+*Actions, Release SLAJD, Run workflow* builds all four and puts them into Releases.
 
-Ostatní systémy: `bash ci/macos.sh`, `bash ci/android.sh`, `bash ci/windows.sh`, výsledek je ve složce `dist`.
+</details>
 
-## PANEL
-
-* Styly: kulaté LED, čtvercové LED, překlápěcí body a hladký text
-* Pixelová a technická písma s českou diakritikou
-* Víc zpráv najednou: každý řádek je jedna zpráva
-* Zobrazení Jízda (zprávy jedou za sebou) nebo Střídání (zpráva stojí a pak přijede další zdola, shora nebo se odkryje)
-* Čas, sekundy, datum a den v týdnu přímo v textu: `{čas}`, `{čas:s}`, `{datum}`, `{den}`
-* Symboly jako šipky, hvězda, srdce, nota a výstraha
-* Pevný text vlevo (číslo linky)
-* Barvy včetně duhy a vlastního odstínu, jas bodů, inverze, opotřebený panel s mrtvými body
-* Směr, rychlost, mezera, blikání, zrcadlení, maximální jas
-* Seznam uložených panelů
-
-Při přehrávání: klepnutí ukáže ovládání, dvojklep pauza, tah dolů zavře. Bluetooth klávesnice: mezerník pauza, šipky rychlost, Esc konec.
-
-## PROMPTER
-
-* Seznam textů, editor, vložení ze schránky, počet slov a odhad délky
-* Rychlost ve slovech za minutu, takže tempo nezávisí na velikosti písma
-* `[poznámka]` v hranatých závorkách se ukáže jinou barvou a nepočítá se
-* `[PAUZA]` text na tom místě sám zastaví
-* Čtecí linie se šipkou, nastavitelná poloha, ztmavení okolí, odpočet před startem
-* Zrcadlení pro teleprompter se sklem: Vodorovně, Svisle nebo Otočit; tlačítko Nastavit pro sklo
-* Písmo, velikost, řádkování, okraje, zarovnání, tučné, velká písmena, barevná schémata
-* Na šířku i na výšku, maximální jas, displej nezhasne
-* Uplynulý a zbývající čas a průběh dole
-
-Při čtení: klepnutí pauza, tažení posun, dva prsty velikost písma. Bluetooth ovladač nebo klávesnice: mezerník pauza, šipky nahoru a dolů posun, vlevo a vpravo rychlost, R od začátku, M zrcadlení, Esc konec.
-
-### Teleprompter se sklem
-
-Telefon leží displejem nahoru pod šikmým sklem, kamera kouká skrz sklo. Sklo obraz zrcadlí, proto zapni zrcadlení Vodorovně (nebo tlačítko Nastavit pro sklo). Když je text v odrazu vzhůru nohama, zvol Svisle. Černé pozadí se ve skle neodráží, takže je vidět jen text.
-
-Písma jsou z Google Fonts pod licencí SIL Open Font License (assets/fonts/OFL.txt).
-
-## Mac a Windows
-
-Na počítači má aplikace vlastní rozložení na šířku: vlevo seznam, uprostřed náhled a text, vpravo nastavení. Zkratky (na Macu Cmd, na Windows Ctrl):
-
-* `Cmd/Ctrl + Enter` spustit na celou obrazovku, `Esc` zpět
-* `Cmd/Ctrl + S` uložit panel, `Cmd/Ctrl + N` nový text
-* `Cmd/Ctrl + 1` a `2` přepnout Panel a Prompter
-
-## English
-
-Full screen scrolling text that looks like a tram LED panel, plus a teleprompter.
-
-**Install:** everything is in Releases. `SLAJD.dmg` for Mac (allow the first launch in System Settings > Privacy & Security > Open Anyway), `SLAJD-Setup.exe` for Windows, `SLAJD.apk` for Android, `SLAJD.ipa` for iPhone with SideStore or FlareStore. **Build:** `build_ipa.sh` for iPhone, scripts in `ci/` for the rest. The app follows the system language (Czech or English), or tap the globe icon to switch.
-
-* **PANEL:** round or square LED, flip dots or smooth text, pixel and technical fonts, several messages (one per line) that scroll or rotate, live `{time}`, `{time:s}`, `{date}` and `{day}`, a fixed route number, colours, inversion, worn panel look, blinking, mirroring
-* **PROMPTER:** script list and editor, speed in words per minute, `[notes]` in another colour, `[PAUSE]` stops the text, reading line, countdown, Bluetooth remote or keyboard
-* **Teleprompter glass:** tap SET UP FOR GLASS. The text is mirrored, so it reads correctly in the reflection. If it is upside down, choose Vertical.
-
-**Mac and Windows** have their own wide layout: list on the left, preview and text in the middle, settings on the right. Cmd/Ctrl + Enter starts full screen, Esc returns, Cmd/Ctrl + S saves a panel, Cmd/Ctrl + N adds a script, Cmd/Ctrl + 1 and 2 switch modes.
+Fonts come from Google Fonts under the [SIL Open Font License](assets/fonts/OFL.txt).
