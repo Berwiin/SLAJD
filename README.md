@@ -75,6 +75,8 @@ SLAJD is free, without ads and without an account.
 
 <p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/img/kofi.svg" width="760" alt="This project runs on coffee. Support it on Ko-fi, ko-fi.com/martinfilip"></a></p>
 
+<p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Tap the QR code or click here: ko-fi.com/martinfilip</a></b></p>
+
 A star on GitHub helps too.
 
 <details>

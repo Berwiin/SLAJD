@@ -69,6 +69,8 @@ SLAJD je zadarmo, bez reklam a bez účtu. Udělal ti radost nebo ušetřil prá
 
 <p align="center"><a href="https://ko-fi.com/martinfilip"><img src="img/kofi.svg" width="760" alt="Podpoř projekt na Ko-fi, ko-fi.com/martinfilip"></a></p>
 
+<p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Klepni na QR kód nebo sem: ko-fi.com/martinfilip</a></b></p>
+
 Pomůže i hvězdička na GitHubu.
 
 ## Sestavení
