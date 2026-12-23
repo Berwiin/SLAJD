@@ -71,8 +71,6 @@ SLAJD je zadarmo, bez reklam a bez účtu. Udělal ti radost nebo ušetřil prá
 
 <p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Klepni na QR kód nebo sem: ko-fi.com/martinfilip</a></b></p>
 
-Pomůže i hvězdička na GitHubu.
-
 ## Sestavení
 
 V Terminálu:
@@ -86,3 +84,7 @@ Při prvním spuštění se samo zavolá `setup.sh` (vytvoří složku ios, nast
 Ostatní systémy: `bash ci/macos.sh`, `bash ci/android.sh`, `bash ci/windows.sh`, výsledek je ve složce `dist`.
 
 Písma jsou z Google Fonts pod licencí SIL Open Font License (assets/fonts/OFL.txt).
+
+---
+
+<h3 align="center"><a href="https://github.com/Berwiin/SLAJD">⭐ Pomůže i hvězdička na GitHubu</a></h3>

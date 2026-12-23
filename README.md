@@ -77,8 +77,6 @@ SLAJD is free, without ads and without an account.
 
 <p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Tap the QR code or click here: ko-fi.com/martinfilip</a></b></p>
 
-A star on GitHub helps too.
-
 <details>
 <summary><b>For developers</b></summary>
 
@@ -96,3 +94,7 @@ bash ci/windows.sh    # SLAJD-Setup.exe, in Git Bash on Windows
 </details>
 
 Fonts come from Google Fonts under the [SIL Open Font License](assets/fonts/OFL.txt).
+
+---
+
+<h3 align="center"><a href="https://github.com/Berwiin/SLAJD">⭐ A star on GitHub helps too</a></h3>
